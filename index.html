@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Góc Của Hai Đứa</title>
-<meta name="app-version" content="2026-11-28-064d41b9">
+<meta name="app-version" content="2026-11-28-94ba2635">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -413,6 +413,10 @@ svg.star{width:20px;height:20px;vertical-align:-4px;flex:none}
 .card.solocard{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 14px}.solocard h2{flex:1;margin:0;font-size:18px}.solocard .muted{order:1;flex-basis:100%}
 .card.task{padding:10px 14px}.task small{display:block}
 .addmem{width:100%}#prizes .row.head h1{font-size:clamp(17px,5.3vw,21px);flex:1}#arrange{margin-left:auto}
+/* iPhone: chạm nhanh không được phóng to màn hình */
+*{touch-action:manipulation}
+#duoBoard.volley:not(.over),#duoBoard.volley:not(.over) *{touch-action:none}
+#play.volleyon{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* Bản cài trên điện thoại */
 body{margin:0;min-height:100vh}
 [hidden]{display:none!important}
@@ -2911,6 +2915,14 @@ function vbTap(lane){
 }
 const instant=(b,fn)=>{b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();fn()});b.addEventListener('click',e=>{if(!e.detail)fn()})};
 
+// Safari trên iPhone vẫn phóng to khi chạm hai lần liền hoặc đặt hai ngón cùng lúc (một ngón chạy, một ngón đập),
+// nên trong lúc đang đấu thì chặn hẳn thao tác mặc định của trình duyệt. Các nút nhận chạm qua pointerdown nên vẫn bấm được.
+const vbBusy=()=>!$('play').hidden&&!$('match').hidden&&$('play').classList.contains('volleyon')&&!$('duoBoard').classList.contains('over');
+const noZoom=e=>{if(vbBusy()&&e.cancelable)e.preventDefault()};
+// nút ✕ dùng sự kiện click nên được chừa ra
+for(const type of ['touchstart','touchmove','touchend'])$('duoBoard').addEventListener(type,e=>{if(!e.target.closest('.vquit'))noZoom(e)},{passive:false});
+for(const type of ['gesturestart','gesturechange','dblclick'])document.addEventListener(type,noZoom,{passive:false});
+
 // ----- Nói nhanh và chọn đối thủ -----
 const TALKS=['🙋','👏','💪','💗'];
 const TALK_NAMES=['Của mình!','Hay quá!','Cố lên!','Thương nè'];
@@ -2967,7 +2979,7 @@ function drawVolley(box,ok){
     const hit=el('button','primary vhit','•••');hit.type='button';instant(hit,()=>vbTap(1));
     const lanes=el('div','vlanes');lanes.hidden=true;lanes.append(...LANE_NAMES.map((n,i)=>{const b=el('button','primary',['↖','↑','↗'][i]);b.type='button';b.dataset.lane=i;b.setAttribute('aria-label','Chuyền '+n.toLowerCase());instant(b,()=>vbTap(i));return b}));
     const side=el('div','vside');
-    const talks=el('div','vtalks');talks.append(...TALKS.map((s,i)=>{const b=el('button','',s);b.type='button';b.dataset.talk=i;b.setAttribute('aria-label',TALK_NAMES[i]);b.onclick=()=>sendTalk(i);return b}));
+    const talks=el('div','vtalks');talks.append(...TALKS.map((s,i)=>{const b=el('button','',s);b.type='button';b.dataset.talk=i;b.setAttribute('aria-label',TALK_NAMES[i]);instant(b,()=>sendTalk(i));return b}));
     side.append(talks,hit,lanes);
     const controls=el('div','vcontrols');controls.append(pad,side);
     box.replaceChildren(score,court,controls);

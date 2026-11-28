@@ -1,6 +1,7 @@
 {
-  "version": "2026-11-28-064d41b9",
+  "version": "2026-11-28-94ba2635",
   "notes": [
+    "Sửa lỗi iPhone bị phóng to khi bấm nhanh lúc chơi bóng chuyền",
     "App gọn chữ hơn: phần giải thích nằm sau nút ? ở đầu mỗi màn",
     "Phòng chơi gộp chơi đôi và chơi một mình thành 2 tab",
     "Sao biển: điểm riêng khi chơi minigame, chơi đôi được nhiều hơn",
