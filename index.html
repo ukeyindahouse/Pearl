@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Góc Của Hai Đứa</title>
-<meta name="app-version" content="2026-11-29-014472f2">
+<meta name="app-version" content="2026-11-29-e49576d9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -357,6 +357,19 @@ body.vbon{overflow:hidden}
 .vstyles{display:flex;flex-direction:column;gap:4px;margin-top:4px}.vstyles>b{text-align:center}.vstyles p{text-align:center;font-size:13px;margin:0}
 .vstylerow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#foePick .vstylerow button{flex-direction:column;justify-content:center;gap:0;padding:4px 0;text-align:center}.vstylerow i{font-style:normal;font-size:22px}.vstylerow small{font-size:11px;white-space:nowrap}
 .vwait #waitStage svg{max-height:84px}.vwait .vfoes button,.vwait #foePick button[data-foe]{padding-block:3px;min-height:44px}.vwait #foePick button[data-foe] svg{height:36px}
+.vmodes{display:grid;grid-template-columns:1fr 1fr;gap:6px}#foePick .vmodes button{justify-content:center;text-align:center;min-height:40px;padding:4px}
+.vmap{position:relative;max-width:430px;width:100%;margin:2px auto 0}.vmap>svg{display:block;height:auto}#foePick .vmap>svg{width:100%}#duoResult.storyresult{font-size:16px;line-height:1.4}
+#foePick .vmap button.visle{position:absolute;transform:translate(-50%,-50%);width:15%;min-width:46px;aspect-ratio:1;min-height:0;padding:2px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FBE5AE;border:2px solid #fff;box-shadow:0 3px 0 rgba(60,42,69,.2)}
+#foePick .vmap button.visle svg{width:92%;height:92%}#foePick .vmap button.visle i{font-style:normal;font-size:17px}
+#foePick .vmap button.visle small{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);padding:0 7px;border-radius:8px;background:#3C2A45;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+#foePick .vmap button.visle.cleared small{background:#2E8B57}#foePick .vmap button.visle:disabled{background:#C5D7E0;opacity:.85}
+#foePick .vmap button.visle[aria-pressed="true"]{border:4px solid #F0447C;background:#FFF3D1}
+.vstory{display:flex;flex-direction:column;gap:3px;text-align:center;margin-top:6px}.vstory p{margin:0;font-size:14px}.vprologue{padding:8px 10px;border-radius:12px;background:rgba(155,107,232,.12);font-size:13px!important}
+.vdrills{display:flex;flex-direction:column;gap:6px}.vdrills>b{text-align:center}.vdrills p{margin:0;text-align:center;font-size:13px;min-height:2.8em}
+.vdrilllist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.vdrilllist button{grid-column:span 2}.vdrilllist button:nth-child(n+4){grid-column:span 3}
+#foePick .vdrilllist button{flex-direction:column;justify-content:center;gap:0;padding:6px 2px;text-align:center;min-height:62px}.vdrilllist i{font-style:normal;font-size:24px;line-height:1.2}.vdrilllist small{font-size:12px;line-height:1.2}
+#foePick .vdrilllist button.picked{padding:4px 0}
+#vbStage .vmark{font-size:19px;font-weight:900;line-height:1}.vmark.ok{color:#2E8B57}.vmark.no{color:#C9453B}.vdname{font-size:13px;font-weight:900;white-space:nowrap;padding:0 6px;color:#3C2A45}
 .vpoints{display:flex;align-items:center;gap:6px;justify-content:center}.vpoints span{font-size:13px;font-weight:800}.vpoints button{min-height:36px;padding:0 10px;font-size:13px}
 #foePick{display:flex;flex-direction:column;gap:6px}#foePick>b{text-align:center}#foePick button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px;border-radius:16px;line-height:1.3}#foePick button.picked{border-color:var(--accent);border-width:3px;padding:5px 9px}#foePick button:disabled{opacity:.55}#foePick svg{width:64px;flex:none}#foePick span{display:flex;flex-direction:column}#foePick small{font-weight:600;color:var(--muted)}
 /* Sao biển và quà lung linh */
@@ -591,7 +604,7 @@ body{margin:0;min-height:100vh}
 <div class="ptabs two" role="group" aria-label="Kiểu chơi"><button type="button" data-ptype="duo" aria-pressed="true">Chơi đôi</button><button type="button" data-ptype="solo" aria-pressed="false">Chơi một mình</button></div>
 <div id="g-duo" class="gpanel"><p class="muted help">Cần cả hai cùng mở app. Mỗi ván được 20–50 sao, thêm 25 ngọc trai mỗi người (1 lần mỗi trò mỗi ngày).</p><p class="duonote" id="duoNote" aria-live="polite"></p><div id="gameList"></div></div>
 <div id="g-solo" class="gpanel" hidden><p class="muted help">Mỗi ván được 1–6 sao biển và vài viên ngọc trai.</p><p class="muted" id="gameLimit"></p>
-<div class="card solocard"><h2>Bóng chuyền</h2><p class="muted help">Đấu cùng một đồng đội máy. Thắng được 3–6 sao biển. "Tập" thì không tính thắng thua.</p><button type="button" id="practiceVolley">Tập</button><button type="button" class="primary" id="startVolley" aria-label="Đấu bóng chuyền cùng đồng đội máy">Đấu</button></div>
+<div class="card solocard"><h2>Bóng chuyền</h2><p class="muted help">Đấu cùng một đồng đội máy. Thắng được 3–6 sao biển. "Phòng tập" để luyện đỡ, chuyền, đập, chắn; không tính thắng thua.</p><button type="button" id="practiceVolley">Phòng tập</button><button type="button" class="primary" id="startVolley" aria-label="Đấu bóng chuyền cùng đồng đội máy">Đấu</button></div>
 <div class="card solocard"><h2>Bắt ngọc</h2><p class="muted help">20 giây. Chạm ngọc trắng +1, ngọc vàng +3. Đừng chạm sứa, bị trừ 2.</p><button type="button" class="primary" id="startCatch" aria-label="Chơi bắt ngọc">Chơi</button></div>
 <div class="card solocard"><h2>Lật hình biển</h2><p class="muted help">Tìm đủ 6 cặp. Lật càng ít lượt càng nhiều ngọc trai.</p><button type="button" class="primary" id="startMatch" aria-label="Chơi lật hình">Chơi</button></div>
 <div class="card" id="stageGame" hidden><div class="row"><b class="grow" id="gameInfo" aria-live="polite"></b><button type="button" id="quitGame">Thoát</button></div><div id="board"></div></div>
@@ -2473,7 +2486,7 @@ function writeRoom(){
     return;
   }
   const doc={game:room.game,sid:room.sid,n:room.n,pair:room.pair,k:room.k,ready:room.ready,m:room.m,ack:{sid:seen.sid,n:seen.n},at:Date.now()};
-  if(room.game==='volley'){doc.lv=room.lv;doc.lvc=room.lvc;doc.to=room.to;if(room.talk)doc.talk=room.talk;if(room.pos)doc.pos=room.pos}
+  if(room.game==='volley'){doc.lv=room.lv;doc.lvc=room.lvc;doc.to=room.to;doc.isle=room.isle||0;if(room.talk)doc.talk=room.talk;if(room.pos)doc.pos=room.pos}
   const job=put('room_'+me,doc);inflight.add(job);job.finally(()=>inflight.delete(job));
 }
 function beat(){
@@ -2486,7 +2499,7 @@ function joinRoom(game){
   if(!loaded.profile){say('Cần có mạng để vào phòng chơi.');return}
   const p=partnerWaiting();
   stopGame();showPlay('duo');
-  room={game,sid:newId(),n:0,pair:'',k:0,ready:0,m:{}};if(game==='volley'){room.lv=foeOpen();room.lvc=0;room.to=11}sent={};aloneSince=Date.now();duoNote='';lastOut=null;
+  room={game,sid:newId(),n:0,pair:'',k:0,ready:0,m:{}};if(game==='volley'){setIsle(isleNext());room.lvc=0}sent={};aloneSince=Date.now();duoNote='';lastOut=null;
   if(p&&p.game===game)seen={sid:p.sid,n:p.n,at:Date.now(),live:true};
   sfx('open');beat();render();
 }
@@ -2495,7 +2508,7 @@ function joinSolo(practice){
   if(room)leaveRoom();
   stopGame();showPlay('solo');
   room={game:'volley',solo:true,practice,sid:newId(),pair:'bot'+newId(),n:0,k:0,ready:0,m:{},bot:{},lv:1,lvc:0,to:11};duoNote='';lastOut=null;foeKey='';
-  sfx('open');render();
+  if(practice)room.drill=drillPick();sfx('open');render();
 }
 function startSolo(){
   if(!room||!room.solo)return;
@@ -2517,7 +2530,7 @@ const mateRoom=()=>{if(room&&room.solo)return {game:'volley',pair:room.sid,k:roo
 function tryStart(){
   const p=mateRoom();
   if(!p||room.solo||!together()||room.ready!==room.k+1||!(p.ready>=room.k+1))return false;
-  if(room.game==='volley'){if(p.lv!==room.lv&&!(p.k>room.k))return false;room.playLv=p.k>room.k&&foeOk(p.lv)?p.lv:room.lv;room.playTo=p.k>room.k&&POINTS.includes(p.to)?p.to:room.to}
+  if(room.game==='volley'){if((p.lv!==room.lv||(p.isle||0)!==(room.isle||0))&&!(p.k>room.k))return false;room.playIsle=p.k>room.k&&isleOk(p.isle)?p.isle:p.k>room.k&&p.isle===0?0:room.isle||0;room.playLv=p.k>room.k&&foeOk(p.lv)?p.lv:room.lv;room.playTo=p.k>room.k&&POINTS.includes(p.to)?p.to:room.to}
   room.k++;const keep={};if(room.m['g'+(room.k-1)])keep['g'+(room.k-1)]=room.m['g'+(room.k-1)];keep['g'+room.k]=[];room.m=keep;
   lastOut=null;sfx('pair');return true;
 }
@@ -2670,8 +2683,14 @@ const COURT_L=20, COURT_R=612;
 const FOES={
   1:{name:'Hai bạn Cua',level:'Dễ',note:'Chậm và hay đánh hỏng.',atk:1.3,err:.13,serve:.9,soft:.45,hot:.2,block:.12,drop:.05},
   2:{name:'Bạch Tuộc',level:'Vừa',note:'Hay bỏ nhỏ sát lưới.',atk:1.1,err:.07,serve:.95,soft:.66,hot:.4,block:.22,drop:.35},
-  3:{name:'Cá Mập Bự',level:'Khó',note:'Đập nhanh, chắn và đỡ giỏi.',atk:.93,err:.03,serve:.98,soft:.8,hot:.58,block:.35,drop:.18}
+  3:{name:'Cá Mập Bự',level:'Khó',note:'Đập nhanh, chắn và đỡ giỏi.',atk:.93,err:.03,serve:.98,soft:.8,hot:.58,block:.35,drop:.18},
+  // ba đội dưới đây chỉ gặp trong Hành trình các đảo
+  4:{name:'Cụ Rùa Dừa',note:'Đánh chậm mà đỡ rất lì.',atk:1.34,err:.09,serve:.96,soft:.78,hot:.32,block:.08,drop:.08},
+  5:{name:'Chị em Sứa',note:'Bóng lơ lửng, hay bỏ nhỏ.',atk:1.24,err:.06,serve:.95,soft:.66,hot:.42,block:.15,drop:.5},
+  6:{name:'Đội Cánh Cụt',note:'Nhanh và chắn lưới chăm chỉ.',atk:.99,err:.05,serve:.96,soft:.72,hot:.48,block:.32,drop:.22}
 };
+// sao biển trong ván tính theo độ khó của đội
+const FOE_TIER={1:1,2:2,3:3,4:1,5:2,6:3};
 // lối chơi: mỗi lối có một lợi thế nhỏ luôn bật và một tuyệt kỹ dùng khi đầy năng lượng
 const STYLES={
   1:{icon:'🌊',name:'Lướt sóng',skill:'Phi thân',note:'Chạy nhanh hơn. Chiêu: với xa gấp đôi, cú chạm tới được tính là chuẩn.'},
@@ -2832,6 +2851,7 @@ function vbReplay({lv,to,first,lists,rnd}){
   return {lv,to,us,them,meter,energy,s,seg,stats,done:seg.type==='end',key:s+':'+(seg.prevKey||'')};
 }
 function volleyState(){
+  if(drillOn()){const base=matchSeed()+'/'+room.k;return drillReplay({drill:room.drill,list:movesOf(me),mate:other(),rnd:name=>seededRandom(base+'/'+name)})}
   const lv=foeOk(room.playLv)?room.playLv:1, to=room.practice?999:POINTS.includes(room.playTo)?room.playTo:11, base=matchSeed()+'/'+room.k;
   return vbReplay({lv,to,first:firstPlayer(),lists:{quang:movesOf('quang'),tom:movesOf('tom')},rnd:name=>seededRandom(base+'/'+name)});
 }
@@ -2839,6 +2859,12 @@ function volleyState(){
 // ----- Hình đối thủ -----
 function foeArt(lv){
   const eye=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="#fff" stroke="'+INK+'" stroke-width="2"/><circle cx="'+x+'" cy="'+(y+1)+'" r="2.800" fill="'+INK+'"/>';
+  if(lv===4)return G('#8DCB78','M-30 14l-14 12q10 5 20-4ZM24 14l14 12q-10 5-20-4Z')+G('#5E9E63','M-38 14Q-38-30-6-30Q26-30 26 14Q-6 24-38 14Z')+stroke('M-24-18L-18-2L-30 10M-6-28V-16L-18-2M-6-16L8-2L2 16M8-2L22-14M-18-2L-4 4L8-2',2,'#3F7A4A')
+    +'<ellipse cx="30" cy="-6" rx="17" ry="15" fill="#A9DC8F" stroke="'+INK+'" stroke-width="2.500"/>'+eye(25,-11)+eye(38,-11)+stroke('M26 2q6 4 12 0',2.200)+stroke('M20-12l10-5M34-18l10 4',2.500,'#E8F0E0');
+  if(lv===5)return [-20,-10,0,10,20].map((x,i)=>stroke('M'+x+' 2q'+(i%2?8:-8)+' 8 0 14t'+(i%2?-5:5)+' 12',4.500,i%2?'#8FD8F0':'#F59AC4')).join('')
+    +G('#FFB8DA','M-28 6Q-30-34 0-34Q30-34 28 6Q21 12 14 6Q7 12 0 6Q-7 12-14 6Q-21 12-28 6Z')+eye(-9,-12)+eye(9,-12)+stroke('M-5 0q5 5 10 0',2.200)+C('#FFE3F0',-15,-24,4)+C('#FFE3F0',5,-28,2.500)+C('#FF7FB2',-19,-3,3.500)+C('#FF7FB2',19,-3,3.500);
+  if(lv===6)return G('#FFA23A','M-18 22h16l-3 7h-16ZM4 22h16l3 7h-16Z')+G('#34436B','M-24 0Q-44 8-40 20Q-30 18-22 10ZM24 0Q44 8 40 20Q30 18 22 10Z')+G('#34436B','M-26 8Q-28-34 0-34Q28-34 26 8Q24 26 0 26Q-24 26-26 8Z')
+    +'<path d="M-17 10Q-20-18-8-20Q0-16 8-20Q20-18 17 10Q14 23 0 23Q-14 23-17 10Z" fill="#fff"/>'+eye(-8,-14)+eye(8,-14)+G('#FFA23A','M-7-5H7L0 3Z')+stroke('M-21 6Q0 14 21 6',5,'#F0588A');
   if(lv===1)return stroke('M-18 10l-14 12M-12 14l-9 14M18 10l14 12M12 14l9 14',4,'#C9453B')+stroke('M-20-2l-15-10M20-2l15-10',5,'#C9453B')
     +G('#F2685A','M-36-26Q-52-22-44-6Q-40-12-34-10Q-38-17-30-14Q-26-24-36-26Z')+G('#F2685A','M36-26Q52-22 44-6Q40-12 34-10Q38-17 30-14Q26-24 36-26Z')
     +'<ellipse cy="5" rx="25" ry="17" fill="#F2685A" stroke="'+INK+'" stroke-width="2.500"/>'+stroke('M-9-10v-10M9-10v-10',3.500,'#C9453B')+eye(-9,-22)+eye(9,-22)+stroke('M-7 8q7 6 14 0',2.500);
@@ -2849,6 +2875,203 @@ function foeArt(lv){
 }
 const ballArt=pearl=>pearl?'<circle r="22" fill="#FFF3C4" opacity=".55"/><circle r="16" fill="#FDF1FF" stroke="'+INK+'" stroke-width="2.500"/><circle cx="-5" cy="-6" r="4.500" fill="#fff"/><path d="M4 10Q12 6 12-2" fill="none" stroke="#C9A8F0" stroke-width="3" stroke-linecap="round"/>'
   :'<circle r="16" fill="#fff" stroke="'+INK+'" stroke-width="2.500"/><path d="M0 0L-14-7A16 16 0 0 1 2-16Z" fill="#FF6F7D"/><path d="M0 0L16-1A16 16 0 0 1 8 14Z" fill="#FFD45E"/><path d="M0 0L-6 15A16 16 0 0 1-16 1Z" fill="#4FB4E8"/><circle r="3.500" fill="#fff" stroke="'+INK+'" stroke-width="1.500"/>';
+// ----- Hành trình các đảo: sáu mảnh Ngọc Bình Minh -----
+const PROLOGUE='Đêm bão lớn, Ngọc Bình Minh, viên ngọc giữ cho biển luôn ấm, vỡ thành sáu mảnh văng ra sáu hòn đảo. Chủ đảo nào cũng chỉ trả mảnh ngọc cho đội thắng họ một trận bóng chuyền. Hai bé ngọc, lên đường thôi!';
+const FINALE='Sáu mảnh ghép lại, Ngọc Bình Minh sáng rực và biển ấm trở lại. Giữa viên ngọc hiện lên một ngày: 12/6. Còn đội mình có thêm một người bạn to bự.';
+const ISLES=[
+  {name:'Đảo Cát Vàng',foe:1,to:7,stars:10,at:[44,150],hi:'Mảnh sáng này tụi mình đang làm đèn ngủ. Muốn lấy hả? Đấu đi!',bye:'Thua rồi, trả nè. Cụ Rùa bên Đảo Dừa cũng nhặt được một mảnh đó.'},
+  {name:'Đảo Dừa',foe:4,to:7,stars:15,at:[100,82],hi:'Cụ chậm thôi, mà cả trăm năm nay hiếm khi để rơi bóng.',bye:'Hai cháu kiên nhẫn lắm. Nghe đâu Bạch Tuộc đem một mảnh đi trang trí rạn san hô.'},
+  {name:'Rạn San Hô',foe:2,to:7,stars:20,at:[164,134],hi:'Tám cái tay này mê bỏ nhỏ sát lưới lắm. Coi chừng nha!',bye:'Chịu thua. Mảnh tiếp theo trôi về Vịnh Sứa, đi buổi đêm mới thấy.'},
+  {name:'Vịnh Sứa Đêm',foe:5,to:7,stars:25,at:[216,62],hi:'Suỵt... ở đây bóng cũng bay lơ lửng như tụi tớ vậy.',bye:'Vui quá! Đội Cánh Cụt trên Đảo Tuyết đang giữ mảnh thứ năm đó.'},
+  {name:'Đảo Tuyết',foe:6,to:11,stars:30,at:[270,120],hi:'Cả đội tập suốt mùa đông rồi. Không nhường đâu!',bye:'Hay lắm! Mảnh cuối ở Mắt Bão, Cá Mập Bự đang giữ. Cẩn thận nha.'},
+  {name:'Mắt Bão',foe:3,to:11,stars:50,at:[318,52],hi:'Muốn lấy mảnh cuối? Thắng ta trước đã. Không có nhường đâu!',bye:'...Thật ra ta giữ nó vì chẳng ai chịu chơi với ta. Cho ta đi xem ngọc sáng lại với, được không?'}
+];
+const isleOk=n=>Number.isInteger(n)&&n>=1&&n<=ISLES.length;
+const isleOf=who=>{const v=data.profile['isle_'+who];return v&&Number.isInteger(v.done)?Math.max(0,Math.min(ISLES.length,v.done)):0};
+const isleDone=()=>Math.max(isleOf('quang'),isleOf('tom'));
+const isleNext=()=>Math.min(ISLES.length,isleDone()+1);
+function pickIsle(n){
+  if(!room||room.game!=='volley'||room.solo||(n!==0&&(!isleOk(n)||n>isleNext())))return;
+  const p=mateRoom();setIsle(n);room.lvc=Math.max(room.lvc||0,(p&&p.lvc)||0)+1;
+  if(room.ready>room.k)room.ready=room.k;
+  sfx('tap');beat();render();
+}
+function setIsle(n){
+  room.isle=n;
+  if(n){room.lv=ISLES[n-1].foe;room.to=ISLES[n-1].to}else{room.lv=foeOpen();room.to=11}
+}
+// mảnh ngọc: viên ngọc ghép từ sáu miếng, miếng nào lấy lại được thì sáng
+function gemArt(got,x=0,y=0,r=16){
+  const pt=i=>{const a=Math.PI/3*i-Math.PI/2;return (x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1)};
+  return ISLES.map((_,i)=>'<path d="M'+x+' '+y+'L'+pt(i)+'L'+pt(i+1)+'Z" fill="'+(i<got?['#FFD1E8','#FFE9A8','#C9F2D6','#BEE6FF','#E2D0FF','#FFC9C2'][i]:'#7C93A8')+'" stroke="#3C2A45" stroke-width="1.200" stroke-linejoin="round"/>').join('');
+}
+function isleMap(sel){
+  const done=isleDone(), next=isleNext(), box=el('div','vmap');
+  const path=ISLES.map((s,i)=>(i?'L':'M')+s.at.join(' ')).join('');
+  box.innerHTML='<svg viewBox="0 0 360 190" aria-hidden="true"><rect width="360" height="190" rx="14" fill="#9ADCEB"/><path d="M10 40q10-6 20 0t20 0M120 168q10-6 20 0t20 0M262 176q10-6 20 0t20 0M150 24q10-6 20 0t20 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>'
+    +'<path d="'+path+'" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><g>'+gemArt(done,30,32,19)+'</g></svg>';
+  ISLES.forEach((s,i)=>{
+    const n=i+1, locked=n>next, b=el('button','visle'+(n<=done?' cleared':''));b.type='button';b.dataset.isle=n;b.disabled=locked;b.setAttribute('aria-pressed',sel===n);
+    b.setAttribute('aria-label',s.name+(locked?', chưa mở':n<=done?', đã lấy lại mảnh ngọc':''));
+    b.style.left=(s.at[0]/360*100)+'%';b.style.top=(s.at[1]/190*100)+'%';
+    b.innerHTML=locked?'<i>🔒</i>':'<svg viewBox="-56 -48 112 78" aria-hidden="true">'+foeArt(s.foe)+'</svg>';
+    b.append(el('small','',(n<=done?'✓ ':'')+n));b.onclick=()=>pickIsle(n);box.append(b);
+  });
+  return box;
+}
+function isleCard(n){
+  const s=ISLES[n-1], got=n<=isleDone(), box=el('div','vstory');
+  if(!isleDone()&&n===1)box.append(el('p','vprologue',PROLOGUE));
+  box.append(el('b','','Đảo '+n+'/6 · '+s.name));
+  const talk=el('p','vline');talk.append(el('strong','',FOES[s.foe].name+': '),document.createTextNode('“'+(got?s.bye:s.hi)+'”'));box.append(talk);
+  box.append(el('small','muted',FOES[s.foe].note+' Chạm '+s.to+' điểm. '+(got?'Đã lấy lại mảnh ngọc.':'Thưởng lần đầu: '+s.stars+' sao biển.')));
+  if(isleDone()===ISLES.length&&n===ISLES.length)box.append(el('p','vprologue',FINALE));
+  return box;
+}
+// thắng đảo: mỗi người tự ghi tiến độ và nhận thưởng một lần của mình
+const isleBusy=new Set();
+async function winIsle(n){
+  if(!loaded.profile||isleOf(me)>=n||isleBusy.has(n))return;
+  isleBusy.add(n);
+  const id='isle_'+me, doc={done:n}, got=await earnStars('quest_isle'+n,ISLES[n-1].stars);
+  if(await put(id,doc)){data.profile[id]=doc;if(got){sfx('coin');say('Lấy lại mảnh ngọc! Bạn được thêm '+got+' sao biển.')}render()}
+  isleBusy.delete(n);
+}
+// nền riêng của từng đảo
+function isleScene(n){
+  const palm=(x,k)=>'<g transform="translate('+x+' 200) scale('+k+')"><path d="M0 22Q-6-20 6-62" fill="none" stroke="#9A6A3C" stroke-width="9" stroke-linecap="round"/><path d="M6-62Q-30-80-48-52Q-20-66 6-58Q-8-96-36-94Q-4-86 8-66Q22-98 52-86Q22-84 10-62Q40-76 56-46Q32-62 6-58Z" fill="#4DAA63" stroke="#3C2A45" stroke-width="1.500"/><circle cx="2" cy="-55" r="5" fill="#8A5A32"/><circle cx="12" cy="-56" r="5" fill="#8A5A32"/></g>';
+  const coral=(x,c)=>'<path transform="translate('+x+' 206)" d="M0 10V-18M0-4L-12-16V-28M0-10L13-22V-34M-12-20L-20-26" fill="none" stroke="'+c+'" stroke-width="7" stroke-linecap="round"/>';
+  const dots=(list,r,c,o=1)=>'<g fill="'+c+'" opacity="'+o+'">'+list.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>').join('')+'</g>';
+  const spread=(k,count,h)=>Array.from({length:count},(_,i)=>[(i*k)%640+6,(i*37)%h+14]);
+  if(n===2)return {sky:'#CDF3FF',sea:'#4FC8BE',sand:'#F5D590',sun:'#FFD45E',decor:palm(34,.95)+palm(612,.8)};
+  if(n===3)return {sky:'#FFD9CF',sea:'#E58FA8',sand:'#FBE0B8',sun:'#FF9F73',decor:coral(40,'#F2685A')+coral(180,'#F08CBB')+coral(462,'#B488EA')+coral(604,'#F2685A')};
+  if(n===4)return {sky:'#35356B',sea:'#3F5C97',sand:'#B7A7C9',sun:'#FFF3C4',cloud:.18,decor:dots(spread(83,26,120),1.600,'#fff')+dots([[70,200],[250,214],[420,198],[566,212]],12,'#8FF2FF',.35)+dots([[70,200],[250,214],[420,198],[566,212]],4,'#E6FDFF')};
+  if(n===5)return {sky:'#DDF1FA',sea:'#79B9D6',sand:'#F4F9FD',sun:'#FFF6D5',decor:'<path d="M-10 194L36 128L62 160L86 140L132 194ZM500 194L548 136L574 168L596 150L650 194Z" fill="#fff" stroke="#8FBBD4" stroke-width="2" stroke-linejoin="round"/>'+dots(spread(97,30,190),2.400,'#fff')};
+  if(n===6)return {sky:'#71809A',sea:'#42617A',sand:'#C9B68F',sun:'#C9D2E0',cloud:.4,decor:'<path d="M142 22l-14 36h13l-12 34M486 14l-12 32h12l-10 28" fill="none" stroke="#FFE97A" stroke-width="3" stroke-linejoin="round"/><path d="'+spread(71,34,170).map(([x,y])=>'M'+x+' '+y+'l-5 14').join('')+'" stroke="#DCE8F5" stroke-width="1.500" opacity=".7"/>'};
+  return null;
+}
+function themeCourt(art,n){
+  const t=isleScene(n);if(!t)return art;
+  const swap=(a,b)=>{art=art.split(a).join(b)};
+  swap('fill="#BDEBFF"','fill="'+t.sky+'"');swap('fill="#6CCBDD"','fill="'+t.sea+'"');swap('fill="#F7DFA8"','fill="'+t.sand+'"');swap('fill="#FFE08A"','fill="'+t.sun+'"');
+  if(t.cloud)swap('fill="#fff" opacity=".85"','fill="#fff" opacity="'+t.cloud+'"');
+  // cảnh trang trí nằm sau sân và sau các bé
+  return art.replace('<path d="M-4 ','<g class="vdecor">'+t.decor+'</g><path d="M-4 ');
+}
+// ----- Phòng tập: máy tung bóng liên tục, mỗi bài luyện một động tác -----
+const DRILLS={
+  recv:{icon:'🙌',name:'Đỡ bóng',note:'Chạy tới đón bóng từ bên kia lưới.',tip:'Đứng dưới bóng rồi bấm ĐỠ'},
+  set:{icon:'🤲',name:'Chuyền bóng',note:'Đồng đội đỡ lên, bạn chuyền sát lưới.',tip:'Đứng dưới bóng rồi bấm CHUYỀN'},
+  spike:{icon:'💥',name:'Đập theo đích',note:'Nhảy đập vào vùng sáng. Giữ ▶ đập gần, giữ ◀ đập xa.',tip:''},
+  block:{icon:'🧱',name:'Chắn lưới',note:'Đứng sát lưới, bật lên đúng lúc đối thủ đập.',tip:'Đối thủ vung tay thì bấm ⤒, bóng tự được chắn'}
+};
+const TEAM_DRILL={icon:'🤝',name:'Phối hợp 3 chạm',note:'Đỡ, chuyền, đập cùng đồng đội máy trước đội đối thủ.'};
+const SPEEDS={slow:{name:'Chậm',rate:.7},normal:{name:'Chuẩn',rate:1},fast:{name:'Nhanh',rate:1.2}};
+// ba đích đập: gần lưới, giữa sân, cuối sân (khớp hướng đang giữ lúc chạm bóng)
+const TARGETS=[{aim:1,x:384,hint:'Giữ ▶ lúc đập'},{aim:0,x:478,hint:'Không giữ hướng lúc đập'},{aim:-1,x:580,hint:'Giữ ◀ lúc đập'}];
+const TARGET_R=42;
+const drillOn=()=>!!(room&&room.solo&&room.practice&&DRILLS[room.drill]);
+const drillSpeed=()=>SPEEDS[local.get('drillspeed_'+me)]?local.get('drillspeed_'+me):'normal';
+const drillHints=()=>local.get('drillhint_'+me)!=='off';
+const drillPick=()=>{const d=local.get('drill_'+me);return d==='team'||DRILLS[d]?d:'recv'};
+const drillBest=d=>Math.max(0,Number(local.get('drillbest_'+d+'_'+me))||0);
+const between=(r,a,b)=>a+r()*(b-a);
+// quả bóng thứ i của một bài: đoạn dựng trước (intro) rồi tới đường bóng đang chờ mình chạm
+function drillFeed(drill,i,r,mate){
+  const live=(f,extra)=>({type:'live',flight:f,touches:0,last:null,noSpike:true,from:'them',intro:[],...extra});
+  if(drill==='recv'){
+    const f=lob(between(r,420,560),between(r,90,150),between(r,50,270),0,between(r,1.35,1.7));
+    return {seg:live(f,{intro:[{wait:.7,at:[f.x0,f.y0],atk:f.x0<470?0:1,snd:'tap'}]}),high:60};
+  }
+  if(drill==='set'){
+    const mx=between(r,40,66), f=flight(mx+4,62,between(r,150,260),0,between(r,1.35,1.6));
+    return {seg:live(f,{touches:1,last:mate,from:'us',intro:[{wait:.65,at:[mx+4,62],by:mate,pose:'bump',snd:'place'}]}),high:62,mateX:mx};
+  }
+  if(drill==='spike'){
+    const mx=between(r,44,76), f=flight(mx+4,70,between(r,232,290),0,between(r,1.45,1.65));
+    return {seg:live(f,{touches:2,last:mate,noSpike:false,from:'us',intro:[{wait:.65,at:[mx+4,70],by:mate,pose:'set',snd:'place'}]}),high:158,mateX:mx,target:Math.floor(r()*3)};
+  }
+  const up=flight(450,60,346,172,.95), hit=flight(346,172,between(r,150,240),0,between(r,.72,.82));
+  return {seg:live(hit,{attack:true,intro:[{wait:.55,at:[450,60]},{f:up,snd:'place',atk:0}]}),high:150,net:true};
+}
+// vì sao hụt: so chỗ mình đứng lúc bóng vừa tầm với chỗ nên đứng
+function drillWhy(drill,feed,m){
+  if(drill==='block'){if(m.k==='H')return 'Chắn thì chỉ cần nhảy sát lưới';return m.x<264?'Đứng sát lưới hơn':'Lệch nhịp: nhảy ngay khi đối thủ vung tay'}
+  if(drill==='spike'&&m.k==='H')return 'Nhảy lên cao rồi mới bấm';
+  const f=feed.seg.flight, ideal=ballAt(f,fallTime(f,feed.high))[0]-4, off=m.x-ideal;
+  if(m.x>0&&Math.abs(off)>REACH_DX)return off>0?'Đứng lệch: cần lùi sang trái':'Đứng lệch: cần tiến sang phải';
+  return drill==='spike'?'Bật nhảy khi bóng gần tới vòng tròn trắng':'Bấm nút khi bóng xuống ngang tầm tay';
+}
+// Hàm thuần như vbReplay: cùng danh sách nước đi thì ra cùng kết quả
+function drillReplay({drill,list,rnd,mate}){
+  const byRep=new Map();
+  for(const raw of list||[]){const v=parseMove(raw);if(!v)continue;const old=byRep.get(v.s);if(!old||(old.k==='M'&&v.k!=='M'))byRep.set(v.s,v)}
+  let good=0, bad=0, streak=0, top=0, onTarget=0, s=0, intro=[], key='start';
+  for(;;){
+    const feed=drillFeed(drill,s,rnd('feed/'+s),mate), m=byRep.get(s);
+    if(!m){
+      const seg={...feed.seg,intro:intro.concat(feed.seg.intro),prevKey:key};
+      return {lv:1,to:999,us:good,them:bad,meter:0,energy:{quang:ENERGY,tom:ENERGY},s,seg,done:false,stats:{},streak,top,onTarget,target:feed.target,mateX:feed.mateX,high:feed.high,key:s+':'+key};
+    }
+    key=m.k+m.t;intro=[];
+    const x=clamp(m.x,24,NETX-4), y=clamp(m.y,6,260), aim=Math.sign(m.a), perfect=m.g===2, skill=m.u, r=rnd('out/'+s);
+    const scatter=w=>perfect||skill?0:(r()-.5)*2*w;
+    const info={by:mate==='tom'?'quang':'tom',at:[x,y],g:m.g};
+    let ok=false, text='', f=null, extra={};
+    if(m.k!=='M'){
+      if(drill==='recv'&&m.k!=='B'){ok=true;f=lob(x,y,245+scatter(46),0,1.2);text=perfect||skill?'Đỡ chuẩn!':'Đỡ được!';extra={pose:y>70?'set':'bump',snd:'place'}}
+      else if(drill==='set'&&m.k!=='B'){ok=true;f=lob(x,y,262+scatter(34),0,1.25);text=perfect||skill?'Chuyền chuẩn!':'Chuyền được!';extra={pose:'set',snd:'place'}}
+      else if(drill==='spike'&&m.k==='S'&&y>=SPIKE_Y){
+        const tx=TARGETS.find(t=>t.aim===aim).x+scatter(aim===-1?46:30), T=skill===2?(aim===1?.6:.4):skill===4?.78:(aim===1?.76:.57)*(perfect?.9:1);
+        f=flight(x,y,tx,0,T);extra={pose:'spike',snd:'splash',trail:true,shake:perfect||!!skill};
+        const t=netTime(f);
+        if(ballAt(f,t)[1]<NETH+8){f=cut(f,t);text='Vướng lưới: chạm bóng cao hơn'}
+        else if(tx>COURT_R)text='Đập ra ngoài';
+        else{ok=true;const hit=Math.abs(tx-TARGETS[feed.target].x)<=TARGET_R;if(hit)onTarget++;text=hit?'Trúng đích!':'Qua lưới rồi, lệch đích'}
+      }else if(drill==='block'&&m.k==='B'){ok=true;f=flight(NETX-6,Math.max(NETH+14,y),400+r()*140,0,.62);text='Chắn đẹp!';extra={pose:'block',snd:'pair',shake:true}}
+      else text=drillWhy(drill,feed,m);
+    }else text=drillWhy(drill,feed,m);
+    if(ok){good++;streak++;top=Math.max(top,streak)}else{bad++;streak=0}
+    if(f)intro.push({f,...info,...extra,text,burst:ok&&(perfect||!!skill)});
+    else intro.push({wait:.2,at:ballAt(feed.seg.flight,feed.seg.flight.T),snd:'splash'});
+    intro.push({wait:ok?.55:1.35,mark:ok?'us':'them',text,at:f?ballAt(f,f.T):ballAt(feed.seg.flight,feed.seg.flight.T),snd:ok?'tap':undefined});
+    s++;
+  }
+}
+function drillPicker(){
+  const box=el('div','vdrills'), picked=room.drill;
+  const list=el('div','vdrilllist');list.setAttribute('role','group');list.setAttribute('aria-label','Chọn bài tập');
+  list.append(...Object.entries({...DRILLS,team:TEAM_DRILL}).map(([id,d])=>{const b=el('button',picked===id?'picked':'');b.type='button';b.dataset.drill=id;b.setAttribute('aria-pressed',picked===id);
+    b.append(el('i','',d.icon),el('small','',d.name));b.onclick=()=>{room.drill=id;local.set('drill_'+me,id);foeKey='';sfx('tap');render()};return b}));
+  const row=(label,items,now,pick)=>{const r=el('div','vpoints');r.setAttribute('role','group');r.setAttribute('aria-label',label);
+    r.append(el('span','',label),...items.map(([id,name])=>{const b=el('button','',name);b.type='button';b.dataset.opt=id;b.setAttribute('aria-pressed',now===id);b.onclick=()=>{pick(id);foeKey='';sfx('tap');render()};return b}));return r};
+  const d=DRILLS[picked]||TEAM_DRILL, best=drillBest(picked);
+  box.append(el('b','','Chọn bài tập'),list,el('p','muted',d.note+(best?' Chuỗi dài nhất: '+best+'.':'')),
+    row('Tốc độ',Object.entries(SPEEDS).map(([id,v])=>[id,v.name]),drillSpeed(),id=>local.set('drillspeed_'+me,id)),
+    row('Vòng gợi ý',[['on','Bật'],['off','Tắt']],drillHints()?'on':'off',id=>local.set('drillhint_'+me,id)));
+  return box;
+}
+// sân tập: bảng điểm thành "được / hụt", giấu những nhân vật bài này không cần
+function drillStage(){
+  const stage=$('vbStage'), score=stage.querySelector('.vscore'), d=room.drill;
+  score.innerHTML='<span class="vmark ok" aria-label="Được">✓</span><b class="vus">0</b><progress class="vmeter" max="1" value="0" hidden></progress><span class="vdname">'+DRILLS[d].name+'</span><b class="vthem">0</b><span class="vmark no" aria-label="Hụt">✗</span>';
+  const hide=id=>{const n=vbq(id);if(n)n.style.display='none'};
+  if(d==='recv'||d==='block'){hide('vb_'+other());hide('vbS_'+other())}
+  if(d==='set'||d==='spike'){hide('vbF0');hide('vbF1');hide('vbFs0');hide('vbFs1')}
+  if(d==='block'){hide('vbF1');hide('vbFs1')}
+  if(d==='spike')vbq('vbShadow').insertAdjacentHTML('beforebegin','<g id="vbTarget"><ellipse rx="'+TARGET_R+'" ry="9" fill="#FFE45E" fill-opacity=".55" stroke="#F0447C" stroke-width="3"/><path d="M0-34V-14M-7-22L0-13L7-22" fill="none" stroke="#F0447C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>');
+}
+function drillHud(){
+  const S=V.S, d=room.drill, box=$('vbStage'), put=(q,v)=>{const n=box.querySelector(q);if(n.textContent!==String(v))n.textContent=v};
+  if(S.top>drillBest(d))local.set('drillbest_'+d+'_'+me,String(S.top));
+  put('.vturn','Chuỗi '+S.streak+' · Kỷ lục '+drillBest(d)+(d==='spike'?' · Trúng đích '+S.onTarget:''));
+  put('.vtip',V.armed?STYLES[styleOf()].skill+' đã sẵn: chạm bóng để tung chiêu':d==='spike'?'Nhảy rồi bấm ĐẬP. '+TARGETS[S.target].hint:DRILLS[d].tip);
+  // chắn bóng chỉ cần nút nhảy nên làm mờ nút đánh
+  if(d==='block'){put('.vhit','ĐÁNH');box.querySelector('.vhit').classList.add('wait')}
+  const t=vbq('vbTarget');if(t)set(t,'transform','translate('+TARGETS[S.target].x+' '+FLOOR+')');
+}
+// trong phòng tập, ✕ đưa về bảng chọn bài để đổi bài cho nhanh
+function drillBack(){room.k=0;room.m={};room.bot={};room.sid=newId();lastOut=null;foeKey='';resetVolley();$('duoBoard').dataset.match='';render()}
 // ----- Hoạt cảnh sân ngang: vẽ liên tục trên máy, không đợi mạng -----
 const FLOOR=240, RUN=236, JUMP=430, PGRAV=1250, PRESS_KEEP=210, MINX=28, MAXX=292;
 const HOME_X={quang:96,tom:214}, FOE_X=[400,532];
@@ -2873,7 +3096,8 @@ function playerArt(who){
   return face('fv','Vui')+face('fy','Yêu')+face('fm','Mệt')+'<g class="arms"></g>';
 }
 const miniArt=(lv)=>'<g transform="translate(0 -21) scale(.74)">'+foeArt(lv)+'</g>';
-function courtArt(lv){
+const courtArt=(lv,isle)=>themeCourt(baseCourt(lv),isle);
+function baseCourt(lv){
   const net=Array.from({length:7},(_,i)=>'M316 '+(sy(NETH)+6+i*9)+'h8').join('');
   const cloud=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')" fill="#fff" opacity=".85"><ellipse rx="30" ry="12"/><ellipse cx="-14" cy="-8" rx="16" ry="11"/><ellipse cx="12" cy="-10" rx="18" ry="13"/></g>';
   return '<g id="vbWorld"><rect x="-600" y="-500" width="1840" height="1100" fill="#BDEBFF"/><circle cx="560" cy="52" r="22" fill="#FFE08A"/>'+cloud(120,60,1)+cloud(390,38,.7)+cloud(670,96,.8)+cloud(-80,100,.9)
@@ -2931,7 +3155,8 @@ function vbStep(now){
   if(!V||!V.S||!room)return;
   const dt=Math.min(.05,Math.max(0,(now-(V.last||now))/1000));V.last=now;
   const paused=vbPaused(), S=V.S, seg=S.seg;
-  if(!paused){V.clock+=dt;V.age+=dt;moveMe(dt);if(room.solo)moveBot(dt);else moveMate(dt,now)}
+  const rate=drillOn()?SPEEDS[drillSpeed()].rate:1;
+  if(!paused){V.clock+=dt*rate;V.age+=dt;moveMe(dt*rate);if(room.solo)moveBot(dt);else moveMate(dt,now)}
   // tìm đoạn đang phát
   let t=V.clock, idx=0;
   while(idx<V.parts.length&&t>=partDur(V.parts[idx])){t-=partDur(V.parts[idx]);if(idx>V.part){V.part=idx;startPart(V.parts[idx])}idx++}
@@ -2945,14 +3170,15 @@ function vbStep(now){
     else if(p.at)ball=p.at.slice();
   }else if(seg.type==='live'){
     flyT=t;const f=seg.flight, mine=eligibleMe(seg);
-    if(!paused&&room.solo)botPlay(flyT);
+    if(!paused&&room.solo&&!drillOn())botPlay(flyT);
+    if(drillOn()&&V.at!==S.s&&t>=fallTime(f,S.high)){V.at=S.s;V.atX=Math.round(V.me.x)}
     // bóng tới lượt người kia: chậm lại sát cát một chút để chờ tín hiệu, tránh giật
     let show=Math.min(t,f.T);if(!mine&&!room.solo&&t>f.T-.16)show=f.T-.16+.12*(1-Math.exp(-(t-f.T+.16)*3));
     ball=ballAt(f,show);flying=seg.lead||{};
     if(!paused){
       if(mine&&V.press&&now-V.press<=PRESS_KEEP)tryHit(ball,flyT);
       if(mine&&seg.attack)tryBlock(ball,flyT);
-      if(mine&&t>=f.T+.06&&!V.sentSeg.has(S.s+'M')){V.sentSeg.add(S.s+'M');vbPost(packMove(S.s,'M',t*1000,0,0,0,0))}
+      if(mine&&t>=f.T+.06&&!V.sentSeg.has(S.s+'M')){V.sentSeg.add(S.s+'M');vbPost(packMove(S.s,'M',t*1000,drillOn()&&V.at===S.s?V.atX:0,0,0,0))}
     }
   }else if(seg.type==='serve'){
     const x=seg.server===me?V.me:V.mate;
@@ -2999,7 +3225,7 @@ function botSend(kind,t,ball,good,aim){
 }
 function moveBot(dt){
   const m=V.mate, plan=V.plan, seg=V.S.seg;
-  const live=plan&&plan.key===V.S.key&&seg.type==='live', goal=live&&plan.claim?plan.goal:HOME_X[other()];
+  const live=plan&&plan.key===V.S.key&&seg.type==='live', goal=live&&plan.claim?plan.goal:drillOn()&&V.S.mateX?V.S.mateX:HOME_X[other()];
   const d=goal-m.x, step=RUN*(live&&plan.claim?1:.6)*dt;
   m.x+=clamp(d,-step,step);m.dir=Math.abs(d)>3?Math.sign(d):0;
   if(m.jy>0||m.vy>0){m.vy-=PGRAV*dt;m.jy+=m.vy*dt;if(m.jy<=0){m.jy=0;m.vy=0}}
@@ -3100,12 +3326,14 @@ function vbPaint(dt,now,flying,live,flyT,paused){
     if(end[0]<NETX){showLand=true;set(land,'transform','translate('+end[0].toFixed(0)+' '+FLOOR+')')}
     if(eligibleMe(seg)&&seg.touches>=1&&!seg.noSpike){const h=ballAt(f,fallTime(f,150));if(h[0]<NETX-8){showHint=true;set(hint,'transform','translate('+h[0].toFixed(0)+' '+sy(h[1]).toFixed(0)+')')}}
   }
+  if(drillOn()&&!drillHints())showLand=showHint=false;
   set(land,'opacity',showLand?1:0);set(hint,'opacity',showHint?1:0);
   const text=paused?'':now<V.bannerUntil?V.banner:'';
   const b=vbq('vbBanner');if(b.textContent!==text)b.textContent=text;
   vbHud(paused,live);
 }
 function vbHud(paused,live){
+  const drilling=drillOn();
   const S=V.S, seg=S.seg, box=$('vbStage'), put=(q,v)=>{const n=box.querySelector(q);if(n.textContent!==String(v))n.textContent=v};
   // điểm trên bảng chỉ đổi khi bóng đã rơi xong trên màn hình
   const pending=side=>V.parts.filter((p,i)=>i>V.part&&p.mark===side).length;
@@ -3120,6 +3348,7 @@ function vbHud(paused,live){
   const full=S.energy[me]>=ENERGY, sk=box.querySelector('.vskill');if(!full)V.armed=false;
   sk.disabled=!full;sk.classList.toggle('ready',full);sk.classList.toggle('on',V.armed);sk.setAttribute('aria-pressed',V.armed);
   sk.style.setProperty('--fill',Math.round(S.energy[me]/ENERGY*100)+'%');
+  if(drilling){drillHud();return}
   put('.vtip',V.armed?STYLES[styleOf()].skill+' đã sẵn: chạm bóng để tung chiêu':room.practice?['Đứng dưới bóng rồi bấm ĐỠ','Đứng dưới bóng rồi bấm CHUYỀN','Chạy tới vòng tròn, nhảy rồi bấm ĐẬP'][Math.min(2,seg.type==='live'?seg.touches:0)]:V.guide&&V.age<10?'Đỡ → chuyền → nhảy đập. Không chạm 2 lần liền.':'');
 }
 
@@ -3143,7 +3372,7 @@ const TALK_NAMES=['Của mình!','Hay quá!','Cố lên!','Thương nè'];
 function sendTalk(i){if(!room||!together())return;room.talk={i,c:((room.talk||{}).c||0)+1};sfx('tap');vbSay(me,TALKS[i]);beat()}
 function vbSay(who,text){const b=$('vbStage').querySelector(who===me?'.vsay.mine':'.vsay.theirs');if(!b)return;b.textContent=(who===me?'':callName(who)+' ')+text;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='',2200)}
 function pickFoe(lv,to){
-  if(!room||room.game!=='volley'||lv>(room.solo?3:foeOpen()))return;
+  if(!room||room.game!=='volley'||room.isle||lv>(room.solo?3:foeOpen()))return;
   if(POINTS.includes(to))room.to=to;
   const p=mateRoom();room.lv=lv;room.lvc=Math.max(room.lvc||0,(p&&p.lvc)||0)+1;
   if(room.ready>room.k)room.ready=room.k;
@@ -3154,20 +3383,26 @@ function syncFoe(){
   const p=mateRoom();
   if(!room||room.solo||room.game!=='volley'||!p||!foeOk(p.lv))return false;
   const c=p.lvc||0, mineC=room.lvc||0;
-  const to=POINTS.includes(p.to)?p.to:room.to, differ=p.lv!==room.lv||to!==room.to;
-  if(c>mineC||(c===mineC&&differ&&other()==='quang')){room.lv=p.lv;room.to=to;room.lvc=c;if(differ&&room.ready>room.k)room.ready=room.k;return differ}
+  const to=POINTS.includes(p.to)?p.to:room.to, isle=isleOk(p.isle)?p.isle:0, differ=p.lv!==room.lv||to!==room.to||isle!==(room.isle||0);
+  if(c>mineC||(c===mineC&&differ&&other()==='quang')){room.lv=p.lv;room.to=to;room.isle=isle;room.lvc=c;if(differ&&room.ready>room.k)room.ready=room.k;return differ}
   return false;
 }
 let foeKey='';
 function drawFoePick(show){
   const box=$('foePick');box.hidden=!show;if(!show)return;
-  const open=room.solo?3:foeOpen(), key=[room.lv,room.to,open,!!room.solo,styleOf()].join();
+  const open=room.solo?3:foeOpen(), key=[room.lv,room.to,open,!!room.solo,styleOf(),room.isle,isleDone(),room.drill,room.practice&&drillSpeed(),room.practice&&drillHints()].join();
   if(key===foeKey&&box.children.length)return;foeKey=key;
-  box.replaceChildren(...(room.practice?[]:[el('b','','Chọn đối thủ'),...Object.entries(FOES).map(([n,f])=>{
+  box.replaceChildren(...(room.solo&&room.practice?[drillPicker()]:[]),...(room.solo?[]:[modeTabs()]),...(room.isle?[isleMap(room.isle),isleCard(room.isle)]:room.practice?[]:[el('b','','Chọn đối thủ'),...Object.entries(FOES).slice(0,3).map(([n,f])=>{
     const lv=Number(n), locked=lv>open, b=el('button',room.lv===lv?'picked':'');b.type='button';b.dataset.foe=lv;b.disabled=locked;b.setAttribute('aria-pressed',room.lv===lv);
     b.innerHTML='<svg viewBox="-56 -48 112 78" aria-hidden="true">'+foeArt(lv)+'</svg>';
     const t=el('span');t.append(el('b','',(locked?'🔒 ':'')+f.name+(bestOf('quang')>=lv||bestOf('tom')>=lv?' ✓':'')),el('small','',locked?'Thắng màn trước để mở':f.note));b.append(t);
     b.onclick=()=>pickFoe(lv);return b}),pointPick()]),stylePick());
+}
+function modeTabs(){
+  const row=el('div','vmodes');row.setAttribute('role','group');row.setAttribute('aria-label','Chọn kiểu chơi');
+  row.append(...[['Hành trình các đảo',true],['Đấu tự do',false]].map(([name,story])=>{const b=el('button','',name);b.type='button';b.dataset.mode=story?'story':'free';b.setAttribute('aria-pressed',!!room.isle===story);
+    b.onclick=()=>{if(!!room.isle!==story)pickIsle(story?isleNext():0)};return b}));
+  return row;
 }
 function stylePick(){
   const box=el('div','vstyles'), mine=styleOf(), row=el('div','vstylerow');row.setAttribute('role','group');row.setAttribute('aria-label','Lối chơi của bạn');
@@ -3185,9 +3420,9 @@ async function saveBest(lv){
   if(bestSaving||bestOf(me)>=lv||!loaded.profile)return;
   bestSaving=true;const id='volley_'+me, doc={best:lv};if(await put(id,doc)){data.profile[id]=doc;render()}bestSaving=false;
 }
-function buildStage(lv){
+function buildStage(lv,isle=0){
   const stage=$('vbStage');
-  stage.innerHTML='<div class="vbwrap"><svg class="vbcourt" viewBox="0 0 640 332" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Sân bóng chuyền bãi biển">'+courtArt(lv)+'</svg>'
+  stage.innerHTML='<div class="vbwrap"><svg class="vbcourt" viewBox="0 0 640 332" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Sân bóng chuyền bãi biển">'+courtArt(lv,isle)+'</svg>'
     +'<div class="vscore"><span class="vicon">'+SHELL_MARK.tom+'</span><b class="vus">0</b><progress class="vmeter" max="'+FULL+'" value="0" aria-label="Thanh nhịp đôi"></progress><b class="vthem">0</b><svg class="vicon" viewBox="-56 -48 112 78" role="img" aria-label="'+FOES[lv].name+'">'+foeArt(lv)+'</svg></div>'
     +'<button type="button" class="vquit" aria-label="Rời phòng">✕</button><div class="vtalks"></div>'
     +'<span class="vsay theirs" aria-live="polite"></span><span class="vsay mine"></span><span class="vturn" aria-live="polite"></span><span class="vtip"></span>'
@@ -3195,7 +3430,8 @@ function buildStage(lv){
     +'<div class="vmove" role="group" aria-label="Di chuyển"><i data-d="-1">◀</i><i data-d="1">▶</i></div>'
     +'<div class="vact"><button type="button" class="vskill" disabled></button><button type="button" class="vjump" aria-label="Nhảy">⤒</button><button type="button" class="vhit">ĐÁNH</button></div></div>';
   const q=x=>stage.querySelector(x);
-  q('.vquit').onclick=()=>leaveRoom();
+  q('.vquit').onclick=()=>room&&room.solo&&room.practice&&room.k?drillBack():leaveRoom();
+  if(room.solo&&room.practice)q('.vquit').setAttribute('aria-label','Đổi bài tập');
   if(!room.solo)q('.vtalks').append(...TALKS.map((t,i)=>{const b=el('button','',t);b.type='button';b.dataset.talk=i;b.setAttribute('aria-label',TALK_NAMES[i]);instant(b,()=>sendTalk(i));return b}));
   instant(q('.vjump'),vbJump);instant(q('.vhit'),vbHit);
   const sk=q('.vskill'), st=STYLES[styleOf()];sk.textContent=st.icon;sk.setAttribute('aria-label','Tuyệt kỹ '+st.skill);instant(sk,vbArm);
@@ -3209,6 +3445,7 @@ function buildStage(lv){
   for(const type of ['pointerup','pointercancel','lostpointercapture'])move.addEventListener(type,e=>{if(e.pointerId===finger){finger=null;show(0);vbSteer(0)}});
   stage.oncontextmenu=e=>e.preventDefault();
   for(const who of WHOS)vbq('vb_'+who).querySelector('.body').innerHTML=playerArt(who);
+  if(drillOn())drillStage();
 }
 function vbShow(on){
   const stage=$('vbStage');if(stage.hidden===!on)return;
@@ -3219,7 +3456,8 @@ function drawVolley(box,ok){
   const key=room.sid+'/'+room.k;
   if(box.dataset.game!=='volley'||box.dataset.match!==key||!V||V.match!==key){
     box.dataset.game='volley';box.dataset.match=key;box.className='volley';box.replaceChildren();
-    V=newView(key);buildStage(foeOk(room.playLv)?room.playLv:1);
+    V=newView(key);V.isle=!room.solo&&isleOk(room.playIsle)?room.playIsle:0;buildStage(foeOk(room.playLv)?room.playLv:1,V.isle);
+    if(drillOn())V.me.x={recv:150,set:180,spike:180,block:276}[room.drill];
     const played=Number(local.get('vbplayed_'+me))||0;V.guide=played<3;local.set('vbplayed_'+me,String(played+1));
     const p=mateRoom();talkSeen={key,c:((p&&p.talk)||{}).c||0};
   }
@@ -3229,13 +3467,14 @@ function drawVolley(box,ok){
   if(p&&p.talk&&p.talk.c>talkSeen.c){talkSeen.c=p.talk.c;if(TALKS[p.talk.i]){vbSay(other(),TALKS[p.talk.i]);sfx('ping')}}
   const away=$('vbStage').querySelector('.vaway');away.hidden=ok;
   away.textContent=p?'Mất kết nối với '+callName(other())+'. Đang tạm dừng...':callName(other())+' đã rời phòng.';
-  if(S.done&&S.us>S.them&&!room.solo)saveBest(S.lv);
+  const isle=V.isle;
+  if(S.done&&S.us>S.them&&!room.solo&&!isle)saveBest(S.lv);
   vbStep(performance.now());
   if(V.finished)vbShow(false);
   else if(!vbFrame)vbFrame=requestAnimationFrame(vbLoop);
   const won=S.us>S.them, done=S.done&&V.finished;
   return {done,turn:'',
-    result:!done?'':(won?'Đội mình thắng '+S.us+'–'+S.them+'!'+(room.solo?'':S.lv<3?' Mở màn "'+FOES[S.lv+1].name+'".':' Hạ được cả Cá Mập Bự!'):FOES[S.lv].name+' thắng '+S.them+'–'+S.us+'. Làm ván nữa nè!')
+    result:!done?'':(isle?(won?'Đội mình thắng '+S.us+'–'+S.them+'! '+(isle===ISLES.length?'Đủ sáu mảnh ngọc rồi!':FOES[S.lv].name+': “'+ISLES[isle-1].bye+'”'):FOES[S.lv].name+' thắng '+S.them+'–'+S.us+'. Mảnh ngọc vẫn chờ, làm ván nữa nè!'):won?'Đội mình thắng '+S.us+'–'+S.them+'!'+(room.solo?'':S.lv<3?' Mở màn "'+FOES[S.lv+1].name+'".':' Hạ được cả Cá Mập Bự!'):FOES[S.lv].name+' thắng '+S.them+'–'+S.us+'. Làm ván nữa nè!')
       +(S.stats.perfect?' Chạm chuẩn '+S.stats.perfect+' lần'+(S.stats.combo?', phối hợp đẹp '+S.stats.combo:'')+(S.stats.save?', cứu bóng '+S.stats.save:'')+(S.stats.block?', chắn '+S.stats.block:'')+(S.stats.skill?', tung chiêu '+S.stats.skill:'')+'.':'')};
 }
 function resetVolley(){V=null;vbKeys.clear();if(vbFrame)cancelAnimationFrame(vbFrame);vbFrame=0;foeKey='';bestSaving=false;vbShow(false)}
@@ -3280,8 +3519,8 @@ function drawPlay(){
     return;
   }
   const g=GAMES[room.game], p=mateRoom(), playing=room.k>0&&!!((p&&p.k>0)||!here);
-  $('roomGame').textContent=room.solo?(room.practice?'Tập bóng chuyền':'Bóng chuyền cùng đồng đội máy'):g.name;
-  $('waitStage').style.display=room.solo?'none':'';$('waitText').hidden=!!room.solo;$('waitHint').hidden=!!room.solo||(room.game==='volley'&&here);
+  $('roomGame').textContent=room.solo?(room.practice?'Phòng tập':'Bóng chuyền cùng đồng đội máy'):g.name;
+  $('waitStage').style.display=room.game==='volley'?'none':'';$('waitText').hidden=!!room.solo;$('waitHint').hidden=!!room.solo||(room.game==='volley'&&here);
   $('waiting').classList.toggle('vwait',room.game==='volley');
   $('waiting').hidden=playing;$('match').hidden=!playing;
   const volley=room.game==='volley';$('play').classList.toggle('volleyon',volley&&playing);
@@ -3309,7 +3548,7 @@ function drawPlay(){
   $('duoTurn').textContent=out.turn;
   $('duoAway').hidden=here;
   $('duoAway').textContent=p?'Mất kết nối với '+callName(other())+'. Ván đang tạm dừng, đợi người ấy quay lại...':callName(other())+' đã rời phòng.';
-  $('duoResult').textContent=out.result;$('duoResult').hidden=!out.done;
+  $('duoResult').textContent=out.result;$('duoResult').classList.toggle('storyresult',!!(room.game==='volley'&&V&&V.isle));$('duoResult').hidden=!out.done;
   $('rematch').hidden=!out.done||!here;
   drawFoePick(volley&&out.done&&here);if(volley&&out.done)$('foePickDone').append($('foePick'));
   const iAgain=room.ready>room.k, theyAgain=!!p&&p.ready>room.k;
@@ -3317,7 +3556,12 @@ function drawPlay(){
   $('backWait').hidden=here||!!p&&!out.done;
   if(room.solo&&out.done){$('rematch').disabled=false;$('rematch').textContent='Chơi ván nữa';
     const key=room.sid+room.k;if(key!==doneKey){doneKey=key;sfx('win');rewardSoloVolley()}}
-  else if(out.done){const key=room.sid+room.k;if(key!==doneKey){doneKey=key;sfx('win');hearts($('duoResult'))}rewardDuo();addLove('duo_'+room.game);rewardStars()}else if($('starGain').dataset.v){$('starGain').dataset.v='';$('starGain').innerHTML=''}
+  else if(out.done){const key=room.sid+room.k;if(key!==doneKey){doneKey=key;sfx('win');hearts($('duoResult'))}rewardDuo();addLove('duo_'+room.game);rewardStars()}
+  if(out.done&&!room.solo&&room.game==='volley'&&V&&V.isle){const S=volleyState();if(S.us>S.them){
+    winIsle(V.isle);
+    // thắng đảo đang chọn thì bản đồ tự chỉ sang đảo kế tiếp (không tính là một lần bấm chọn)
+    if(!V.advanced&&isleDone()>=V.isle){V.advanced=true;if(room.isle===V.isle&&V.isle<ISLES.length)setIsle(V.isle+1)}
+  }}else if($('starGain').dataset.v){$('starGain').dataset.v='';$('starGain').innerHTML=''}
 }
 // lời mời nổi lên khi người ấy đang ngồi đợi mà mình ở màn khác
 let inviteShown='';
@@ -3601,14 +3845,14 @@ function resetBond(){clearTimeout(momentTimer);momentNow=null;$('moment').hidden
 
 // ===== Sao biển: điểm riêng từ minigame, đổi quà lung linh =====
 // Điểm kiếm được ghi theo ngày, chỉ chủ nhân ghi. Số dư = tổng kiếm được trừ tổng đã đổi.
-const STAR_CAP={solo:20,duo:200};
+const STAR_CAP={solo:20,duo:200,quest:200};
 const STARFISH='<path d="M0-11C2-7 3-4 4-3C6-3 9-4 11-3C10 0 7 2 6 3C7 5 8 8 7 10C4 9 2 7 0 6C-2 7-4 9-7 10C-8 8-7 5-6 3C-7 2-10 0-11-3C-9-4-6-3-4-3C-3-4-2-7 0-11Z" fill="#FFB04A" stroke="#3C2A45" stroke-width="1.6" stroke-linejoin="round"/><g fill="#fff"><circle cy="-4" r="1.300"/><circle cx="-3" cy="1" r="1.100"/><circle cx="3" cy="1" r="1.100"/></g>';
 const starIcon='<svg class="star" viewBox="-13 -13 26 26" aria-hidden="true">'+STARFISH+'</svg>';
 const starDocs=who=>list('star_').map(x=>x[1]).filter(v=>v.who===who&&v.got&&typeof v.got==='object');
 const dayStars=(doc,kind)=>Math.min(STAR_CAP[kind],Object.entries((doc&&doc.got)||{}).reduce((t,[k,n])=>t+(k.startsWith(kind+'_')&&n>0?Math.min(60,n):0),0));
 const todayStarDoc=who=>data.profile['star_'+today()+'_'+who];
 const prizeList=()=>list('prize_').filter(([id,v])=>WHO_OK(v.who)&&has(PRIZES,v.item)&&v.at>0).sort((a,b)=>a[1].at-b[1].at);
-const earnedStars=who=>starDocs(who).reduce((t,v)=>t+dayStars(v,'solo')+dayStars(v,'duo'),0);
+const earnedStars=who=>starDocs(who).reduce((t,v)=>t+dayStars(v,'solo')+dayStars(v,'duo')+dayStars(v,'quest'),0);
 const starBalance=who=>Math.max(0,earnedStars(who)-prizeList().filter(([id,v])=>v.who===who).reduce((t,[id,v])=>t+PRIZES[v.item].cost,0));
 // mỗi ván có một mã riêng nên vẽ lại bao nhiêu lần cũng chỉ cộng một lần; trả về số sao của ván đó
 async function earnStars(key,points){
@@ -3625,7 +3869,7 @@ async function earnStars(key,points){
   return 0;
 }
 function duoStarsFor(game){
-  if(game==='volley'){const S=volleyState();return 20+(S.us>S.them?10*S.lv:0)}
+  if(game==='volley'){const S=volleyState();return 20+(S.us>S.them?10*FOE_TIER[S.lv]:0)}
   if(game==='caro')return 20+(caroState().winner===me?5:0);
   if(game==='pairs'){const t=pairsState().turns;return t<=13?30:t<=18?25:20}
   const s=matchState().score;return 20+(s>=4?s:0);
