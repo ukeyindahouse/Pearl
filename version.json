@@ -1,6 +1,9 @@
 {
-  "version": "2026-11-28-94ba2635",
+  "version": "2026-11-29-014472f2",
   "notes": [
+    "Bóng chuyền làm lại: sân nhìn ngang, chơi màn hình ngang, tự nhảy đập và chắn bóng",
+    "Bóng chuyền: 4 lối chơi kèm tuyệt kỹ, chọn chạm mốc 7, 11 hoặc 15 điểm",
+    "Bóng chuyền: đấu cùng đồng đội máy hoặc vào chế độ tập khi chỉ có một mình",
     "Sửa lỗi iPhone bị phóng to khi bấm nhanh lúc chơi bóng chuyền",
     "App gọn chữ hơn: phần giải thích nằm sau nút ? ở đầu mỗi màn",
     "Phòng chơi gộp chơi đôi và chơi một mình thành 2 tab",
