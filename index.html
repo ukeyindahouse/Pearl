@@ -2,10 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,minimum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>Góc Của Hai Đứa</title>
-<meta name="app-version" content="2026-11-29-e49576d9">
+<meta name="app-version" content="2026-11-29-5b265549">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -370,6 +370,8 @@ body.vbon{overflow:hidden}
 #foePick .vdrilllist button{flex-direction:column;justify-content:center;gap:0;padding:6px 2px;text-align:center;min-height:62px}.vdrilllist i{font-style:normal;font-size:24px;line-height:1.2}.vdrilllist small{font-size:12px;line-height:1.2}
 #foePick .vdrilllist button.picked{padding:4px 0}
 #vbStage .vmark{font-size:19px;font-weight:900;line-height:1}.vmark.ok{color:#2E8B57}.vmark.no{color:#C9453B}.vdname{font-size:13px;font-weight:900;white-space:nowrap;padding:0 6px;color:#3C2A45}
+.vscout{display:flex;flex-direction:column;gap:5px;text-align:left}.vrival{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:14px;background:rgba(60,42,69,.07)}
+.vpic{flex:none;width:62px}.vpic svg{display:block;width:62px!important;height:46px}.vinfo{display:flex;flex-direction:column;min-width:0;line-height:1.3}.vinfo b{font-size:14px}.vinfo em{font-style:normal;font-weight:600;font-size:12px;opacity:.75}.vinfo small{font-size:12px}.vinfo strong{color:#C2410C}
 .vpoints{display:flex;align-items:center;gap:6px;justify-content:center}.vpoints span{font-size:13px;font-weight:800}.vpoints button{min-height:36px;padding:0 10px;font-size:13px}
 #foePick{display:flex;flex-direction:column;gap:6px}#foePick>b{text-align:center}#foePick button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px;border-radius:16px;line-height:1.3}#foePick button.picked{border-color:var(--accent);border-width:3px;padding:5px 9px}#foePick button:disabled{opacity:.55}#foePick svg{width:64px;flex:none}#foePick span{display:flex;flex-direction:column}#foePick small{font-weight:600;color:var(--muted)}
 /* Sao biển và quà lung linh */
@@ -442,6 +444,13 @@ svg.star{width:20px;height:20px;vertical-align:-4px;flex:none}
 /* iPhone: chạm nhanh không được phóng to màn hình */
 *{touch-action:manipulation}
 #vbStage,#vbStage *{touch-action:none}
+/* ô nhập chữ nhỏ hơn 16px sẽ làm iPhone tự phóng to */
+input,textarea,select{font-size:max(16px,1em)}
+input[type=password]{font-size:24px}
+/* đã lỡ phóng to: mở lại mọi thao tác để chụm hai ngón thu nhỏ */
+html.zoomed,html.zoomed *{touch-action:auto!important}
+#unzoomBtn{position:fixed;left:0;top:0;z-index:99;transform-origin:0 0;white-space:nowrap;background:#B53468;color:#fff;border:2px solid #fff;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+#unzoomBtn[hidden]{display:none}
 /* Bản cài trên điện thoại */
 body{margin:0;min-height:100vh}
 [hidden]{display:none!important}
@@ -2681,7 +2690,7 @@ const NETX=320, NETH=100, GRAV=900, FULL=10, POINTS=[7,11,15];
 const PERFECT_DX=16, REACH_DX=42, SPIKE_Y=108, ARM=112, ARM_AIR=135;
 const COURT_L=20, COURT_R=612;
 const FOES={
-  1:{name:'Hai bạn Cua',level:'Dễ',note:'Chậm và hay đánh hỏng.',atk:1.3,err:.13,serve:.9,soft:.45,hot:.2,block:.12,drop:.05},
+  1:{name:'Hai bạn Cua',level:'Dễ',note:'Đánh chậm, hay hỏng.',atk:1.3,err:.13,serve:.9,soft:.45,hot:.2,block:.12,drop:.05},
   2:{name:'Bạch Tuộc',level:'Vừa',note:'Hay bỏ nhỏ sát lưới.',atk:1.1,err:.07,serve:.95,soft:.66,hot:.4,block:.22,drop:.35},
   3:{name:'Cá Mập Bự',level:'Khó',note:'Đập nhanh, chắn và đỡ giỏi.',atk:.93,err:.03,serve:.98,soft:.8,hot:.58,block:.35,drop:.18},
   // ba đội dưới đây chỉ gặp trong Hành trình các đảo
@@ -2691,6 +2700,28 @@ const FOES={
 };
 // sao biển trong ván tính theo độ khó của đội
 const FOE_TIER={1:1,2:2,3:3,4:1,5:2,6:3};
+// chiêu của đối thủ: chiêu nào cũng báo trước và có cách khắc chế
+const SKILLS={
+  smash:{counter:'Lùi sẵn về giữa sân, hoặc nhảy chắn.',tip:'Bóng cắm rất nhanh!'},
+  heavy:{counter:'Đứng chính giữa bóng để đỡ chuẩn. Đỡ lệch là bóng đi thấp và vội.',tip:'Bóng nặng: đứng chính giữa rồi mới đỡ'},
+  moon:{counter:'Bóng rơi cuối sân: lùi sâu rồi chờ nhịp.',tip:'Bóng bổng cuối sân: lùi lại chờ'},
+  drop:{counter:'Chạy ngay lên sát lưới.',tip:'Bỏ nhỏ: chạy lên sát lưới!'},
+  swerve:{counter:'Chờ bóng qua lưới rồi mới chạy.',tip:'Bóng đổi hướng: chờ qua lưới'},
+  quick:{counter:'Người thứ hai đập bất ngờ sát lưới: thủ ở giữa sân.',tip:'Đập nhanh sát lưới!'},
+  shock:{counter:'Pha đó cả hai chạy chậm đi: di chuyển thật sớm.',tip:'Bị giật tê: chân chậm, đi sớm!'}
+};
+// mỗi đội hai người: người đầu đứng sát lưới (lo chắn), người sau giữ cuối sân.
+// every: cứ tới cú đập thứ mấy thì ra chiêu. save, block, atk, err, drop chỉnh riêng so với mức của đội.
+const man=(name,role,every,skills,moves,mod)=>({name,role,every,skills,moves,save:0,block:1,atk:1,err:1,drop:0,...mod});
+const ROSTER={
+  1:[man('Càng Búa','Chắn lưới',3,['smash'],['Búa Càng'],{block:1.5,save:-.05,drop:.02}),man('Cát Lì','Thủ cuối sân',4,['drop'],['Vùi Cát'],{save:.06,block:0,atk:1.06,drop:.1})],
+  4:[man('Lão Thiết Giáp','Lá chắn thép',3,['heavy'],['Đá Tảng'],{save:.07,block:.8,atk:1.06,drop:.04}),man('Rùa Phản Lực','Câu bóng bổng',3,['moon'],['Pháo Cầu Vồng'],{save:-.08,atk:.94,err:1.15,drop:.14})],
+  2:[man('Tám Tay','Bức tường tám cánh',3,['drop'],['Tay Giả'],{block:1.5,save:-.03,drop:.46}),man('Mực Tia','Phù thủy bóng xoáy',3,['swerve'],['Xoáy Mực'],{save:.04,block:.5,drop:.2})],
+  5:[man('Sứa Sét','Đánh phủ đầu',3,['shock'],['Giật Tê'],{atk:.94,err:1.2,drop:.25}),man('Sứa Trăng','Thôi miên nhịp chậm',3,['moon'],['Trăng Rơi'],{save:.04,atk:1.08,drop:.55})],
+  6:[man('Đội Trưởng Băng','Nhạc trưởng',3,['quick'],['Tấn Công Chớp'],{save:.04,block:.8,drop:.16}),man('Mào Lửa','Pháo thủ',3,['smash'],['Mũi Tên Băng'],{save:-.05,block:1.25,atk:.95,err:1.15,drop:.08})],
+  3:[man('Đầu Búa','Cỗ máy chắn bóng',3,['heavy'],['Búa Tạ'],{block:1.4,save:-.04,drop:.1}),man('Vây Đen','Sát thủ đội trưởng',3,['smash','swerve'],['Sóng Thần','Vây Xé Nước'],{save:.04,block:.7,atk:.96,drop:.2})]
+};
+const moveName=(m,skill)=>m.moves[m.skills.indexOf(skill)];
 // lối chơi: mỗi lối có một lợi thế nhỏ luôn bật và một tuyệt kỹ dùng khi đầy năng lượng
 const STYLES={
   1:{icon:'🌊',name:'Lướt sóng',skill:'Phi thân',note:'Chạy nhanh hơn. Chiêu: với xa gấp đôi, cú chạm tới được tính là chuẩn.'},
@@ -2729,8 +2760,9 @@ const packMove=(s,k,t,x,y,g,a,u=0)=>[s,k,Math.round(t),Math.round(x),Math.round(
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // Hàm thuần: cùng đầu vào thì cùng kết quả. lists là nước đi của từng người, rnd(tên) trả về bộ số ngẫu nhiên theo tên.
-function vbReplay({lv,to,first,lists,rnd}){
-  const foe=FOES[lv];
+function vbReplay({lv,to,first,lists,rnd,noSkill=false}){
+  const foe=FOES[lv], crew=ROSTER[lv], charge=[0,0], casts=[0,0];
+  let mids=0;
   const byWho={};
   for(const who of ['quang','tom']){const m=byWho[who]=new Map();for(const raw of lists[who]||[]){const v=parseMove(raw);if(v&&!(m.has(v.s)&&v.k==='M'))m.set(v.s,v)}}
   let us=0, them=0, meter=0, serves=0, lastAim=9, stats={perfect:0,combo:0,save:0,block:0,skill:0};
@@ -2760,13 +2792,15 @@ function vbReplay({lv,to,first,lists,rnd}){
     const tx=ballAt(f,f.T)[0];
     if(tx>COURT_R){part(f,{});point('them','Ra ngoài',[tx,0]);return nextServe('them')}
     const special=shot==='thunder'||shot==='curve', spiked=special||shot==='soft'||shot==='hot';
-    if(spiked&&!special&&aim!==1&&f.x0>=225&&r()<foe.block*(shot==='hot'?.5:1)){
+    if(spiked&&!special&&aim!==1&&f.x0>=225&&r()<foe.block*crew[0].block*(shot==='hot'?.5:1)){
       const back=flight(NETX+2,Math.max(NETH+12,yNet),170+r()*120,0,.9);
       part(cut(f,t),{blk:true});
       return {type:'live',flight:back,touches:0,last:null,from:'block',blocked:true};
     }
-    const who=Math.abs(tx-400)<=Math.abs(tx-530)?0:1;
+    // bóng rõ gần lưới hay cuối sân thì người ở đó đỡ; bóng giữa sân thì hai người thay nhau, ai đỡ người đó lên đập
+    const who=tx<446?0:tx>516?1:mids++%2;
     let chance=shot==='pearl'?0:shot==='easy'?.995:shot==='serve'?foe.serve:shot==='hot'?foe.hot:shot==='thunder'?foe.hot*.4:shot==='curve'?foe.hot*.5:foe.soft;
+    if(shot!=='pearl'&&shot!=='easy')chance+=crew[who].save;
     if(spiked){if(aim!==0)chance-=.1;if(aim===lastAim)chance+=.15;lastAim=aim}
     if(r()>=chance){
       part(f,{foeDive:who});
@@ -2779,14 +2813,36 @@ function vbReplay({lv,to,first,lists,rnd}){
     intro.push({f:flight(p1[0],p1[1],x2,48,.85),foe:other,snd:'place'});
     const ax=350+r()*50;
     intro.push({f:flight(x2,48,ax,162,.8),foe:who,snd:'place'});
-    const drop=r()<foe.drop, aimX=drop?238+r()*64:46+r()*230;
-    if(r()<foe.err){
+    const hitter=crew[who], drop=r()<hitter.drop, aimX=drop?238+r()*64:46+r()*230;
+    if(r()<foe.err*hitter.err){
       const bad=flight(ax,162,NETX-60,40,.55), tn=netTime(bad);
       intro.push({f:cut(bad,Math.max(.12,tn*.97)),snd:'tap',atk:who});
       intro.push({f:flight(NETX+6,Math.min(NETH-12,ballAt(bad,tn)[1]),NETX+30,0,.45),snd:'splash'});
       point('us','Đối thủ đánh vướng lưới',[NETX+30,0]);return nextServe('us');
     }
-    return {type:'live',flight:lob(ax,162,aimX,0,foe.atk*(drop?1.05:.92+r()*.16)),touches:0,last:null,from:'them',attack:!drop,atk:who};
+    let skill=null;
+    if(!noSkill&&++charge[who]>=hitter.every){charge[who]=0;skill=hitter.skills[casts[who]++%hitter.skills.length]}
+    const T=foe.atk*hitter.atk*(drop?1.05:.92+r()*.16);
+    if(!skill)return {type:'live',flight:lob(ax,162,aimX,0,T),touches:0,last:null,from:'them',attack:!drop,atk:who};
+    return unleash(skill,who,ax,r);
+  };
+  // ra chiêu: đứng khựng giữa không trung một nhịp để người chơi kịp nhận ra rồi mới đánh
+  const unleash=(skill,who,ax,r)=>{
+    const name=moveName(crew[who],skill);
+    intro.push({wait:.5,at:[ax,164],cast:who,text:name.toUpperCase()+'!'});
+    const live=(f,extra)=>({type:'live',flight:f,touches:0,last:null,from:'them',attack:false,atk:who,skill,caster:who,...extra});
+    if(skill==='smash')return live(flight(ax,170,60+r()*200,0,Math.max(.68,foe.atk*.74)),{attack:true});
+    if(skill==='heavy'||skill==='shock')return live(lob(ax,164,55+r()*215,0,foe.atk*1.02),{attack:true,[skill]:true});
+    if(skill==='moon')return live(flight(ax,172,30+r()*70,0,1.75));
+    if(skill==='drop')return live(lob(ax,164,262+r()*38,0,1.02));
+    if(skill==='swerve'){
+      const mid=[NETX-14,176], short=r()<.5;
+      intro.push({f:flight(ax,166,mid[0],mid[1],.24),snd:'serve',trail:true});
+      return live(flight(mid[0],mid[1],short?252+r()*40:40+r()*80,0,short?.8:.98),{});
+    }
+    const other=1-who;
+    intro.push({f:flight(ax,164,NETX+24,190,.36),foe:other,snd:'place'});
+    return live(flight(NETX+24,188,80+r()*180,0,foe.atk*.8),{attack:true,atk:other,caster:who});
   };
   seg={type:'serve',server:['quang','tom'][(first+serves++)%2]};
   while(seg.type!=='end'){
@@ -2839,39 +2895,112 @@ function vbReplay({lv,to,first,lists,rnd}){
         const isSet=prev.touches===1;
         let dest=isSet?(aim===1?288:aim===-1?190:256)+scatter(30)+(prev.passQ===2?0:(seed()-.5)*28):(x<186?244:122)+scatter(40);
         dest=clamp(dest,40,296);
-        const T=(isSet?(good===2?1.3:1.18):(good===2?1.3:1.2))+(skill===3?.35:0);
+        // bóng nặng đỡ không chuẩn thì đi thấp, vội và lệch
+        const crushed=!!prev.heavy&&good!==2;
+        if(crushed)dest=clamp(dest+(seed()-.5)*110,40,296);
+        const T=(isSet?(good===2?1.3:1.18):(good===2?1.3:1.2))+(skill===3?.35:0)-(crushed?.3:0);
         seg={type:'live',flight:flight(x,y,dest,0,T),touches:prev.touches+1,last:who,from:'us',
           passQ:isSet?(skill===4?2:prev.passQ):good,setQ:isSet?good:0,
-          lead:{...info,pose:isSet||y>70?'set':'bump',text:skill?STYLES[skill].skill+'!':save?'Cứu bóng!':good===2?(isSet?'Chuyền đẹp!':'Đỡ đẹp!'):'',snd:good===2?'pair':'place',burst:good===2||save||!!skill,skill}};
+          lead:{...info,first:!isSet,pose:isSet||y>70?'set':'bump',text:crushed?'Bóng nặng quá!':skill?STYLES[skill].skill+'!':save?'Cứu bóng!':good===2?(isSet?'Chuyền đẹp!':'Đỡ đẹp!'):'',snd:good===2?'pair':'place',burst:good===2||save||!!skill,skill}};
       }
     }
     seg.intro=intro;seg.prevKey=key;
   }
   if(!seg.intro)seg.intro=[];
-  return {lv,to,us,them,meter,energy,s,seg,stats,done:seg.type==='end',key:s+':'+(seg.prevKey||'')};
+  const foeCharge=crew.map((m,i)=>noSkill?0:Math.min(1,charge[i]/(m.every-1)));
+  const foeNext=crew.map((m,i)=>m.skills[casts[i]%m.skills.length]);
+  return {lv,to,us,them,meter,energy,foeCharge,foeNext,s,seg,stats,done:seg.type==='end',key:s+':'+(seg.prevKey||'')};
 }
 function volleyState(){
   if(drillOn()){const base=matchSeed()+'/'+room.k;return drillReplay({drill:room.drill,list:movesOf(me),mate:other(),rnd:name=>seededRandom(base+'/'+name)})}
   const lv=foeOk(room.playLv)?room.playLv:1, to=room.practice?999:POINTS.includes(room.playTo)?room.playTo:11, base=matchSeed()+'/'+room.k;
-  return vbReplay({lv,to,first:firstPlayer(),lists:{quang:movesOf('quang'),tom:movesOf('tom')},rnd:name=>seededRandom(base+'/'+name)});
+  return vbReplay({lv,to,noSkill:!!room.practice,first:firstPlayer(),lists:{quang:movesOf('quang'),tom:movesOf('tom')},rnd:name=>seededRandom(base+'/'+name)});
 }
 
 // ----- Hình đối thủ -----
-function foeArt(lv){
-  const eye=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="#fff" stroke="'+INK+'" stroke-width="2"/><circle cx="'+x+'" cy="'+(y+1)+'" r="2.800" fill="'+INK+'"/>';
-  if(lv===4)return G('#8DCB78','M-30 14l-14 12q10 5 20-4ZM24 14l14 12q-10 5-20-4Z')+G('#5E9E63','M-38 14Q-38-30-6-30Q26-30 26 14Q-6 24-38 14Z')+stroke('M-24-18L-18-2L-30 10M-6-28V-16L-18-2M-6-16L8-2L2 16M8-2L22-14M-18-2L-4 4L8-2',2,'#3F7A4A')
-    +'<ellipse cx="30" cy="-6" rx="17" ry="15" fill="#A9DC8F" stroke="'+INK+'" stroke-width="2.500"/>'+eye(25,-11)+eye(38,-11)+stroke('M26 2q6 4 12 0',2.200)+stroke('M20-12l10-5M34-18l10 4',2.500,'#E8F0E0');
-  if(lv===5)return [-20,-10,0,10,20].map((x,i)=>stroke('M'+x+' 2q'+(i%2?8:-8)+' 8 0 14t'+(i%2?-5:5)+' 12',4.500,i%2?'#8FD8F0':'#F59AC4')).join('')
-    +G('#FFB8DA','M-28 6Q-30-34 0-34Q30-34 28 6Q21 12 14 6Q7 12 0 6Q-7 12-14 6Q-21 12-28 6Z')+eye(-9,-12)+eye(9,-12)+stroke('M-5 0q5 5 10 0',2.200)+C('#FFE3F0',-15,-24,4)+C('#FFE3F0',5,-28,2.500)+C('#FF7FB2',-19,-3,3.500)+C('#FF7FB2',19,-3,3.500);
-  if(lv===6)return G('#FFA23A','M-18 22h16l-3 7h-16ZM4 22h16l3 7h-16Z')+G('#34436B','M-24 0Q-44 8-40 20Q-30 18-22 10ZM24 0Q44 8 40 20Q30 18 22 10Z')+G('#34436B','M-26 8Q-28-34 0-34Q28-34 26 8Q24 26 0 26Q-24 26-26 8Z')
-    +'<path d="M-17 10Q-20-18-8-20Q0-16 8-20Q20-18 17 10Q14 23 0 23Q-14 23-17 10Z" fill="#fff"/>'+eye(-8,-14)+eye(8,-14)+G('#FFA23A','M-7-5H7L0 3Z')+stroke('M-21 6Q0 14 21 6',5,'#F0588A');
-  if(lv===1)return stroke('M-18 10l-14 12M-12 14l-9 14M18 10l14 12M12 14l9 14',4,'#C9453B')+stroke('M-20-2l-15-10M20-2l15-10',5,'#C9453B')
-    +G('#F2685A','M-36-26Q-52-22-44-6Q-40-12-34-10Q-38-17-30-14Q-26-24-36-26Z')+G('#F2685A','M36-26Q52-22 44-6Q40-12 34-10Q38-17 30-14Q26-24 36-26Z')
-    +'<ellipse cy="5" rx="25" ry="17" fill="#F2685A" stroke="'+INK+'" stroke-width="2.500"/>'+stroke('M-9-10v-10M9-10v-10',3.500,'#C9453B')+eye(-9,-22)+eye(9,-22)+stroke('M-7 8q7 6 14 0',2.500);
-  if(lv===2)return [-30,-18,-6,6,18,30].map((x,i)=>stroke('M'+(x*.6)+' 6Q'+x+' 20 '+(x+(i%2?7:-7))+' 27',7,'#9A6BD6')).join('')
-    +G('#B488EA','M-27 10Q-32-30 0-30Q32-30 27 10Q0 20-27 10Z')+eye(-10,-6)+eye(10,-6)+stroke('M-6 6q6 5 12 0',2.500)+C('#D9BDF7',-14,-20,3.500)+C('#D9BDF7',4,-23,2.500);
-  return G('#7F9BB5','M-4-24Q4-46 18-24Z')+G('#7F9BB5','M-36 4L-52-14L-46 6L-52 22Z')+G('#93AFC8','M-40 5Q-18-30 22-22Q44-14 44 6Q30 28-6 24Q-28 20-40 5Z')
-    +G('#F4F8FB','M-12 18Q14 30 38 12Q14 6-12 18Z')+stroke('M0 14l4 6l4-5l4 6l4-5l4 5l4-6',2,'#3C2A45')+eye(20,-8)+stroke('M13-19l14 4',3)+stroke('M-6-4v10M2-5v10',2.500,'#5C7A94');
+// ----- Hình 12 đối thủ. Cả hai nhìn về phía lưới (bên trái); chân nằm ở y khoảng 28 -----
+function rivalArt(lv,i){
+  const eye=(x,y,r=6)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" stroke="'+INK+'" stroke-width="2"/><circle cx="'+(x-1.6)+'" cy="'+(y+1)+'" r="'+(r*.46)+'" fill="'+INK+'"/>';
+  // chân mày xếch: vẻ mặt thi đấu
+  const brow=(x1,y1,x2,y2,c=INK)=>stroke('M'+x1+' '+y1+'L'+x2+' '+y2,3.600,c);
+  const oval=(x,y,rx,ry,fill)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+INK+'" stroke-width="2.500"/>';
+  const plain=(fill,d)=>'<path d="'+d+'" fill="'+fill+'"/>';
+  const pick=[
+    // 1. Càng Búa: cua đỏ sẫm to ngang, một càng khổng lồ, băng đầu đen
+    ()=>stroke('M-16 14l-14 12M-8 18l-9 11M20 14l14 12M14 18l9 11',4.500,'#8E241E')+stroke('M22-2l16-12',6,'#8E241E')+G('#C9342B','M34-20Q48-30 50-14Q44-18 38-14Q46-10 44-4Q32-8 34-20Z')
+      +oval(4,4,28,18,'#D93A2F')+stroke('M-6-10v-11M13-10v-11',4,'#8E241E')+eye(-6,-23)+eye(13,-23)+brow(-14,-33,0,-28)+brow(22,-32,7,-28)
+      +plain('#2B2233','M-20-6Q4-16 30-6L29 0Q4-10-19 0Z')+stroke('M-13-5Q5-13 24-5',1.600,'#fff')+stroke('M-4 11l5-3l5 3l5-3l5 3',2.200)
+      +stroke('M-18 0l-12-6',8,'#8E241E')+G('#E8483A','M-28 2Q-56 10-55-16Q-52-34-30-30Q-42-24-40-17L-27-20Q-20-6-28 2Z')+stroke('M-49-14q2-10 10-13',2.500,'#FF9A8C'),
+    // 2. Cát Lì: ốc mượn hồn cõng vỏ xoắn tím, đeo kính bơi cam
+    ()=>stroke('M-10 16l-12 11M2 18l-4 10M14 18l6 10',4,'#B85C1E')+G('#8D6BB8','M-6 16Q-12-30 24-28Q52-22 46 8Q40 24 12 20Z')+stroke('M22 14Q0 6 10-12Q24-24 36-10Q40 4 26 4Q16 2 20-8Q26-12 30-6',3.200,'#EBD9FF')+G('#F3E3A6','M36-24l14-12l-4 18Z')
+      +oval(-14,6,18,15,'#F59B3C')+stroke('M-22-6l-4-14M-8-8v-14',3.500,'#B85C1E')+eye(-27,-22,5.500)+eye(-8,-24,5.500)
+      +stroke('M-33-23Q-17-30-1-25',3.500,'#2B2233')+'<g fill="#FFD23F" fill-opacity=".45" stroke="#E8650A" stroke-width="3"><circle cx="-27" cy="-22" r="8"/><circle cx="-8" cy="-24" r="8"/></g>'+stroke('M-24 10q7 3 13-1',2.500)+G('#F59B3C','M-28 8Q-46 4-44 18Q-36 14-32 18Q-26 18-28 8Z'),
+    // 3. Tám Tay: bạch tuộc tím to, băng đầu đỏ, tay giơ cao
+    ()=>[[-24,-34,12],[-14,-18,28],[-2,-4,30],[10,16,29],[20,30,24]].map(([a,b,c],k)=>stroke('M'+a*.7+' 6Q'+(a+(k%2?12:-8))+' 18 '+b+' '+Math.min(28,c),7.500,'#6E3FB0')).join('')
+      +stroke('M-22 0Q-48-2-46-30M22 0Q48-2 44-34',7.500,'#6E3FB0')+G('#8E55D6','M-28 10Q-36-38 0-38Q36-38 28 10Q0 22-28 10Z')
+      +plain('#E5383B','M-29-18Q0-30 29-18L29-9Q0-21-29-9Z')+G('#E5383B','M27-17L48-26L42-14L50-4L28-10Z')+eye(-12,-2)+eye(9,-2)+brow(-21,-10,-6,-5)+brow(18,-10,3,-5)+stroke('M-8 12q6-3 12 0',2.600)+C('#C9A4F5',-16,-29,3.500)+C('#fff',-46,-31,3)+C('#fff',44,-35,3),
+    // 4. Mực Tia: mực đầu nhọn hồng đậm, vây tam giác, mắt sắc
+    ()=>stroke('M-12 8Q-22 18-30 28M-5 10Q-6 22-12 29M3 10Q6 22 2 29M10 8Q20 18 18 29M16 5Q34 12 36 26',5.500,'#A81F6B')+G('#C92C80','M-20-26L-40-18L-18-8ZM20-26L40-18L18-8Z')
+      +G('#E0408F','M0-46Q24-24 20 8Q0 18-20 8Q-24-24 0-46Z')+stroke('M-3-38L4-27L-4-22L3-13',3,'#7CF5FF')+eye(-9,-2,6.500)+eye(10,-2,6.500)+plain(INK,'M-18-11L-1-7L-1-3L-18-7ZM19-11L2-7L2-3L19-7Z')+stroke('M-5 10l5-2l6 1',2.400)+C('#2B2233',-36,2,4.500)+C('#2B2233',-44,12,2.800),
+    // 5. Lão Thiết Giáp: rùa già mai thép có gai, râu và mày trắng
+    ()=>G('#4F6B57','M-22 14l-12 14q10 5 20-3ZM24 14l14 13q-11 6-21-3Z')+G('#D5DEE6','M-14-24L-8-40L-1-27ZM6-28L16-45L22-27ZM27-20L42-32L38-12Z')+G('#5C7367','M-24 16Q-28-30 10-30Q46-28 44 16Q10 28-24 16Z')
+      +stroke('M-8-22L0-4L-16 10M10-28V-14L0-4M10-14L28-4L22 14M28-4L40-12M0-4L8 8L2 20',2.600,'#C3D1C9')+oval(-30,-4,17,15,'#93B486')+eye(-37,-9,5)+eye(-23,-9,5)+brow(-48,-17,-33,-14,'#fff')+brow(-12,-18,-27,-14,'#fff')+G('#fff','M-46 2Q-38-4-30 2Q-22-4-14 2Q-18 20-24 12Q-30 26-36 12Q-42 20-46 2Z'),
+    // 6. Rùa Phản Lực: rùa xanh non đội mũ đua, mai sọc lửa, hai ống phản lực
+    ()=>G('#FF8A1F','M38-8L54-14L48-6L56-2L38 2ZM38 8L52 8L46 13L52 18L36 14Z')+G('#7D8CA3','M28-12h12v14H28ZM27 6h11v11H27Z')+G('#7BCB45','M-18 14l-16 12q9 6 22-1ZM16 15l6 13q10 1 14-8Z')
+      +G('#4E9E3A','M-20 15Q-22-22 8-22Q34-20 32 15Q6 25-20 15Z')+G('#FFD21F','M-8 14L6-18L8 0L22-6L6 20L4 5Z')+oval(-27,-5,15,13,'#A9E26A')+eye(-33,-5,5)+eye(-21,-5,5)+brow(-42,-12,-29,-9)+stroke('M-34 4q6 4 11 0',2.300)
+      +G('#2F6FE4','M-43-10Q-42-30-25-30Q-9-29-10-11Q-27-18-43-10Z')+stroke('M-27-29Q-33-22-33-15',3.500,'#fff')+stroke('M-10-12L2-16',3,'#2F6FE4'),
+    // 7. Sứa Sét: sứa vàng, mào tia chớp, xúc tu ngoằn ngoèo
+    ()=>[-20,-7,7,20].map((x,k)=>stroke('M'+x+' 4l'+(k%2?9:-9)+' 8l'+(k%2?-8:8)+' 6l'+(k%2?9:-9)+' 11',4.500,k%2?'#2FD3F0':'#F2A900')).join('')+G('#FFD42A','M-30 7Q-32-32 0-32Q32-32 30 7Q22 12 15 6Q7 13 0 6Q-7 13-15 6Q-22 12-30 7Z')
+      +G('#2FD3F0','M-8-30L-18-47L-4-39L-2-48L5-38L18-46L9-29Z')+eye(-11,-10)+eye(9,-10)+brow(-21,-20,-5,-14)+brow(19,-20,3,-14)+G('#fff','M-8 0h14l-3 6l-4-4l-3 4Z')+stroke('M-42-14l8 2l-6 6l9 2M42-16l-8 3l6 5l-9 3',2.600,'#2FD3F0'),
+    // 8. Sứa Trăng: sứa chàm đội trăng khuyết, xúc tu bạc dài
+    ()=>[-18,-9,0,9,18].map((x,k)=>stroke('M'+x+' 2q'+(k%2?9:-9)+' 8 0 15t'+(k%2?-6:6)+' 13',3.600,k%2?'#E7E9F7':'#A9B4E8')).join('')+G('#4B4FA6','M-32 6Q-34-28 0-28Q34-28 32 6Q16 16 0 8Q-16 16-32 6Z')
+      +G('#FFE98A','M6-48Q-16-46-12-30Q-4-18 14-26Q-2-26-1-36Q0-44 6-48Z')+C('#fff',-20,-14,1.800)+C('#fff',22,-16,2.400)+C('#fff',14,-4,1.500)+'<g stroke="'+INK+'" stroke-width="2" fill="#E7E9F7"><path d="M-19-8q7-7 15 0q-8 7-15 0ZM3-8q7-7 15 0q-8 7-15 0Z"/></g>'+C(INK,-13,-8,2.400)+C(INK,9,-8,2.400)+stroke('M-20-17l15 3M19-17l-15 3',2.600,'#E7E9F7')+stroke('M-4 1q4 2 8 0',2.300,'#E7E9F7'),
+    // 9. Đội Trưởng Băng: cánh cụt hoàng đế cao, băng đội trưởng xanh, đeo băng tay
+    ()=>G('#FF9F1C','M-20 24h17l-4 6h-17ZM3 24h17l4 6H7Z')+G('#1F2A4A','M-22-8Q-48 0-44 18Q-32 15-20 4ZM22-8Q48-26 46-44Q34-34 19-22Z')+G('#1F2A4A','M-25 10Q-28-47 0-47Q28-47 25 10Q23 27 0 27Q-23 27-25 10Z')
+      +plain('#fff','M-17 12Q-20-26-9-30Q-2-24 6-30Q18-26 15 12Q11 24-1 24Q-14 24-17 12Z')+plain('#FFC83D','M-14-14Q-1-3 13-14Q8-5-1-3Q-10-5-14-14Z')+eye(-10,-28,5.500)+eye(7,-28,5.500)+brow(-19,-37,-4,-32)+brow(16,-37,1,-32)+G('#FF9F1C','M-12-22H5L-9-12Z')
+      +plain('#2F7BE8','M-25-38Q0-48 25-38L25-31Q0-41-25-31Z')+G('#2F7BE8','M-42 4l12-9l5 8l-12 9Z')+C('#FFE08A',-33,3,3),
+    // 10. Mào Lửa: cánh cụt thấp đậm, mào đỏ vàng dựng đứng, kính râm
+    ()=>G('#FF6B6B','M-21 23h16l-3 7h-17ZM5 23h16l4 7H8Z')+G('#2A2F3A','M-24 0Q-46 2-48 20Q-34 20-21 11ZM24 0Q46 2 48 20Q34 20 21 11Z')+G('#2A2F3A','M-27 9Q-30-28 0-28Q30-28 27 9Q25 27 0 27Q-25 27-27 9Z')
+      +G('#E5383B','M-20-22L-34-44L-14-32L-14-47L-2-31L8-48L11-30L28-43L20-22Z')+stroke('M-22-26L-31-39M9-31L9-42M20-25L25-36',2.600,'#FFD21F')+plain('#fff','M-17 11Q-18-4-6-4Q0 0 6-4Q18-4 16 11Q12 23-1 23Q-14 23-17 11Z')
+      +G('#111827','M-24-18H-3L-6-6H-19ZM0-18H20L16-6H4Z')+stroke('M-3-16h3',3)+stroke('M-20-15l6-1M4-15l6-1',2,'#7CF5FF')+G('#FF9F1C','M-12-3H7L-9 8Z'),
+    // 11. Đầu Búa: cá mập đầu búa xám xanh, vạm vỡ
+    ()=>G('#5F7F8C','M20-2L50-24L42 2L52 22L24 10Z')+G('#5F7F8C','M-6-18Q6-40 18-16Z')+G('#7799A6','M-26-12Q4-28 28-4Q32 18 4 24Q-22 26-30 6Z')+plain('#E8F1F4','M-24 8Q-4 24 22 10Q4 28-18 20Z')
+      +stroke('M6-6v14M13-5v13M20-3v11',2.400,'#3F5C68')+G('#7799A6','M-18-14L-40-8V6L-18 16Z')+G('#7799A6','M-50-34Q-34-38-34-26L-36-8Q-33-1-36 6L-34 20Q-34 31-50 28Q-56 14-51 0Q-47-4-51-10Q-56-22-50-34Z')+stroke('M-44-18Q-40-3-44 12',2,'#5F7F8C')
+      +eye(-45,-26,6)+eye(-45,20,6)+brow(-55,-36,-38,-31)+brow(-55,10,-39,14)+brow(-30,-12,-18,-8)+C(INK,-24,-3,2.600)+G('#fff','M-30 7h22l-4 7l-4-5l-5 5l-4-5l-5 5Z')+G('#5F7F8C','M-8 14L-20 29L8 22Z'),
+    // 12. Vây Đen: cá mập đội trưởng xanh đen, sẹo ở mắt, băng đầu đỏ, vây lớn
+    ()=>G('#1B2A41','M26 2L54-26L44 4L55 24L28 12Z')+G('#1B2A41','M-6-20Q8-52 30-46Q16-34 22-14Z')+G('#2C4163','M-48 0Q-30-30 8-26Q34-18 34 6Q22 28-8 26Q-38 22-48 0Z')+plain('#DCE6F2','M-44 6Q-20 14 2 4Q20 2 30 12Q16 28-8 25Q-32 22-44 6Z')
+      +plain('#E5383B','M-35-17Q-12-31 17-23L16-16Q-12-23-37-11Z')+G('#E5383B','M15-23L32-34L28-22L38-17L17-15Z')+eye(-26,-6,6)+brow(-38,-14,-18,-9)+stroke('M-31-20L-23 8',2.800,'#FF8A80')
+      +G('#fff','M-45 9Q-24 20-4 9l-4 8l-5-4l-5 6l-6-5l-6 5l-6-6l-5 2Z')+stroke('M4-4v14M11-4v14M18-2v12',2.400,'#8FA6C9')+G('#1B2A41','M-6 17L-14 29L14 24Z')
+  ];
+  const order={1:0,2:2,4:4,5:6,6:8,3:10};
+  return pick[order[lv]+i]();
+}
+const foeArt=lv=>rivalArt(lv,0);
+// vóc dáng mỗi người một cỡ
+const RIVAL_SIZE={1:[.86,.76],2:[.86,.8],4:[.86,.76],5:[.8,.78],6:[.86,.72],3:[.86,.92]};
+const miniArt=(lv,i)=>{const k=RIVAL_SIZE[lv][i];return '<g transform="translate(0 '+(-29*k).toFixed(1)+') scale('+k+')">'+rivalArt(lv,i)+'</g>'};
+// thẻ giới thiệu đối thủ: ai làm gì, ra chiêu gì, khắc chế ra sao
+function scoutCard(lv){
+  const box=el('div','vscout');
+  ROSTER[lv].forEach((m,i)=>{
+    const row=el('div','vrival'), pic=el('span','vpic'), text=el('span','vinfo');
+    pic.innerHTML='<svg viewBox="-58 -50 116 82" aria-hidden="true">'+rivalArt(lv,i)+'</svg>';
+    const head=el('b','',m.name);head.append(el('em','',' · '+m.role));text.append(head,...m.skills.map((s,j)=>{const line=el('small');line.append(el('strong','','⚡ '+m.moves[j]+': '),document.createTextNode(SKILLS[s].counter));return line}));
+    row.append(pic,text);box.append(row);
+  });
+  return box;
+}
+// vạch dồn chiêu trên đầu từng đối thủ: đầy thì cú đập kế của người đó là chiêu
+function chargePips(i){
+  const f=V.foes[i], box=vbq('vbFc'+i), S=V.S;if(!box)return;
+  const m=ROSTER[S.lv][i], fill=S.foeCharge?S.foeCharge[i]:0, n=m.every-1, lit=Math.round(fill*n), ready=fill>=1;
+  const key=S.lv+'/'+n+'/'+lit;
+  if(box.dataset.k!==key){box.dataset.k=key;
+    box.innerHTML=!S.foeCharge||room.practice||ready?'':Array.from({length:n},(_,j)=>'<circle cx="'+((j-(n-1)/2)*9)+'" r="3.500" fill="'+(j<lit?'#FF7A1A':'#fff')+'" stroke="'+INK+'" stroke-width="1.500"/>').join('')}
+  // đã đầy: thay chấm bằng huy hiệu màu của đúng chiêu sắp ra, kèm tên chiêu
+  if(ready&&!room.practice&&S.foeNext){const k=S.foeNext[i];box.innerHTML='<g class="vready">'+vxBadge(0,-4,k,V.age+i,moveName(m,k))+'</g>'}
+  set(box,'transform','translate('+f.x.toFixed(1)+' '+(FLOOR-f.jy-64)+')');
+  set(vbq('vbAura'+i),'opacity',0);
 }
 const ballArt=pearl=>pearl?'<circle r="22" fill="#FFF3C4" opacity=".55"/><circle r="16" fill="#FDF1FF" stroke="'+INK+'" stroke-width="2.500"/><circle cx="-5" cy="-6" r="4.500" fill="#fff"/><path d="M4 10Q12 6 12-2" fill="none" stroke="#C9A8F0" stroke-width="3" stroke-linecap="round"/>'
   :'<circle r="16" fill="#fff" stroke="'+INK+'" stroke-width="2.500"/><path d="M0 0L-14-7A16 16 0 0 1 2-16Z" fill="#FF6F7D"/><path d="M0 0L16-1A16 16 0 0 1 8 14Z" fill="#FFD45E"/><path d="M0 0L-6 15A16 16 0 0 1-16 1Z" fill="#4FB4E8"/><circle r="3.500" fill="#fff" stroke="'+INK+'" stroke-width="1.500"/>';
@@ -2924,6 +3053,7 @@ function isleCard(n){
   if(!isleDone()&&n===1)box.append(el('p','vprologue',PROLOGUE));
   box.append(el('b','','Đảo '+n+'/6 · '+s.name));
   const talk=el('p','vline');talk.append(el('strong','',FOES[s.foe].name+': '),document.createTextNode('“'+(got?s.bye:s.hi)+'”'));box.append(talk);
+  box.append(scoutCard(s.foe));
   box.append(el('small','muted',FOES[s.foe].note+' Chạm '+s.to+' điểm. '+(got?'Đã lấy lại mảnh ngọc.':'Thưởng lần đầu: '+s.stars+' sao biển.')));
   if(isleDone()===ISLES.length&&n===ISLES.length)box.append(el('p','vprologue',FINALE));
   return box;
@@ -3095,7 +3225,6 @@ function playerArt(who){
   const face=(cls,mood)=>'<g class="'+cls+'" transform="translate(0 -24) scale(.52)">'+shellPearl(who==='tom',mood,st,'',w.skin,w.acc).replace(/class="[^"]*"/g,'')+'</g>';
   return face('fv','Vui')+face('fy','Yêu')+face('fm','Mệt')+'<g class="arms"></g>';
 }
-const miniArt=(lv)=>'<g transform="translate(0 -21) scale(.74)">'+foeArt(lv)+'</g>';
 const courtArt=(lv,isle)=>themeCourt(baseCourt(lv),isle);
 function baseCourt(lv){
   const net=Array.from({length:7},(_,i)=>'M316 '+(sy(NETH)+6+i*9)+'h8').join('');
@@ -3106,10 +3235,10 @@ function baseCourt(lv){
     +'<g fill="#EBC682"><circle cx="60" cy="262" r="3"/><circle cx="250" cy="280" r="2"/><circle cx="420" cy="268" r="3"/><circle cx="575" cy="288" r="2.500"/></g>'
     +'<g id="vbLand" opacity="0"><ellipse rx="22" ry="6" fill="none" stroke="#F0447C" stroke-width="3" stroke-dasharray="6 4"/></g>'
     +'<g id="vbJumpHint" opacity="0"><circle r="14" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/></g>'
-    +[0,1].map(i=>'<ellipse id="vbFs'+i+'" cx="0" cy="'+FLOOR+'" rx="22" ry="4" fill="#3C2A45" opacity=".16"/><g id="vbF'+i+'">'+miniArt(lv)+'</g>').join('')
+    +'<g id="vbDim"></g><g id="vbUnder"></g>'+[0,1].map(i=>'<circle id="vbAura'+i+'" fill="#FF5A3C" fill-opacity=".28" stroke="#FFE45E" stroke-width="3" stroke-dasharray="7 5" opacity="0"/><ellipse id="vbFs'+i+'" cx="0" cy="'+FLOOR+'" rx="24" ry="4" fill="#3C2A45" opacity=".16"/><g id="vbF'+i+'">'+miniArt(lv,i)+'</g><g id="vbFc'+i+'"></g>').join('')
     +['quang','tom'].map(who=>'<ellipse id="vbS_'+who+'" cy="'+FLOOR+'" rx="24" ry="4.500" fill="#3C2A45" opacity=".18"/><g id="vb_'+who+'"><g class="body"></g>'+(who===me?'<path d="M-7-82H7L0-72Z" fill="#FFD45E" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>':'')+'</g>').join('')
     +'<rect x="317" y="'+sy(NETH)+'" width="6" height="'+NETH+'" fill="#fff" opacity=".55"/><path d="'+net+'" stroke="#fff" stroke-width="2"/><path d="M320 '+(sy(NETH)-4)+'V'+(FLOOR+6)+'" stroke="#A8703F" stroke-width="5" stroke-linecap="round"/><circle cx="320" cy="'+(sy(NETH)-6)+'" r="5" fill="#F0588A" stroke="'+INK+'" stroke-width="2"/>'
-    +'<g id="vbTrail"></g><ellipse id="vbShadow" cy="'+FLOOR+'" rx="10" ry="3" fill="#3C2A45" opacity=".22"/><g id="vbBall"></g><g id="vbFx"></g></g>'
+    +'<g id="vbTrail"></g><ellipse id="vbShadow" cy="'+FLOOR+'" rx="10" ry="3" fill="#3C2A45" opacity=".22"/><g id="vbBall"></g><g id="vbOver"></g><g id="vbFx"></g></g><g id="vbBand"></g>'
     +'<text id="vbBanner" x="320" y="82" text-anchor="middle" font-size="27" font-weight="900" fill="#fff" stroke="'+INK+'" stroke-width="5" paint-order="stroke"></text>';
 }
 function banner(text,ms=1100){if(V&&text){V.banner=text;V.bannerUntil=performance.now()+ms}}
@@ -3123,7 +3252,9 @@ const eligibleMe=seg=>!!seg&&(seg.type==='serve'?seg.server===me:seg.type==='liv
 // các đoạn bay dựng sẵn (đội máy, bóng rơi...) chạy trước, rồi mới tới đường bóng đang chờ mình chạm
 const partDur=p=>p.f?p.f.T:p.wait||0;
 function loadSeg(S){
-  const first=!V.segKey;V.segKey=S.key;
+  const first=!V.segKey, came=V.liveSkill||0;V.segKey=S.key;V.liveSkill=S.seg.type==='live'&&S.seg.skill||0;
+  if(!first&&came&&S.seg.lead&&S.seg.lead.at)impact(came,S.seg.lead.at[0],S.seg.lead.at[1]);
+  else if(!first&&came){const miss=S.seg.intro.find(p=>p.mark==='them'&&p.at);V.floorHit=miss?{p:miss,k:came}:null}
   V.blend={from:V.ball.slice(),t:0};
   V.parts=S.seg.intro.slice();
   if(S.seg.lead)V.lead=S.seg.lead;else V.lead=null;
@@ -3136,13 +3267,16 @@ function playEffects(p){
   if(p.by){const a=p.by===me?V.me:V.mate;a.pose=p.pose||'bump';a.poseT=.38;
     if(p.by!==me&&p.at){V.mate.x=clamp(p.at[0]-4,MINX,MAXX);V.mate.from=V.mate.x;V.mate.at=performance.now();V.mate.dir=0;if(p.pose==='spike'||p.pose==='block')V.mate.jy=Math.max(V.mate.jy,Math.max(30,p.at[1]-100))}}
   if(p.text)banner(p.text,p.mark?1100:850);
-  if(p.snd)sfx(p.snd);
+  sportFor(p);
   if(p.shake&&!calm.matches)V.shake=.3;
   if(p.burst&&p.at&&!calm.matches)for(let i=0;i<9;i++){const a=i*Math.PI*2/9;V.fx.push({x:p.at[0],y:p.at[1],vx:Math.cos(a)*95,vy:Math.sin(a)*95,life:.55,c:p.pearl?'#F3D9FF':i%2?'#FFF3A8':'#FF9FC0'})}
+  if(p.cast!==undefined){const f=V.foes[p.cast];f.aura=1.1;f.pose='spike';f.poseT=.6;f.jy=Math.max(f.jy,46);cutIn(p.text,V.S.seg.skill,{foe:p.cast},true)}
+  else if(p.by&&p.skill){cutIn(STYLES[p.skill].skill.toUpperCase()+'!',p.skill,{id:p.by},false);if(p.at)impact(p.skill,p.at[0],Math.max(20,p.at[1]))}
   if(p.atk!==undefined){const f=V.foes[p.atk];f.pose='spike';f.poseT=.45;f.jy=58}
 }
 function startPart(p){
   playEffects(p);
+  if(V.floorHit&&V.floorHit.p===p){impact(V.floorHit.k,p.at[0],8);V.floorHit=null}
   if(p.mark){const win=p.mark==='us';for(const a of [V.me,V.mate]){a.pose=win?'cheer':'sad';a.poseT=partDur(p)}for(const f of V.foes){f.pose=win?'sad':'cheer';f.poseT=partDur(p)}}
 }
 
@@ -3156,10 +3290,16 @@ function vbStep(now){
   const dt=Math.min(.05,Math.max(0,(now-(V.last||now))/1000));V.last=now;
   const paused=vbPaused(), S=V.S, seg=S.seg;
   const rate=drillOn()?SPEEDS[drillSpeed()].rate:1;
-  if(!paused){V.clock+=dt*rate;V.age+=dt;moveMe(dt*rate);if(room.solo)moveBot(dt);else moveMate(dt,now)}
+  if(!paused){V.clock+=dt*rate;V.age+=dt;moveMe(dt*rate);footwork(V.me,dt,true);if(!(drillOn()&&!V.S.mateX))footwork(V.mate,dt,false);if(room.solo)moveBot(dt);else moveMate(dt,now)}
   // tìm đoạn đang phát
   let t=V.clock, idx=0;
-  while(idx<V.parts.length&&t>=partDur(V.parts[idx])){t-=partDur(V.parts[idx]);if(idx>V.part){V.part=idx;startPart(V.parts[idx])}idx++}
+  while(idx<V.parts.length&&t>=partDur(V.parts[idx])){t-=partDur(V.parts[idx]);if(idx>V.part){V.part=idx;startPart(V.parts[idx])}
+    const done=V.parts[idx];if(done.f&&!done.thudded&&ballAt(done.f,done.f.T)[1]<8){done.thudded=true;sport('floor');if(done.skill&&FXK[done.skill]){const e=ballAt(done.f,done.f.T);impact(done.skill,e[0],8)}}idx++}
+  if(idx>=V.parts.length&&V.opened!==V.segKey&&!paused){
+    V.opened=V.segKey;
+    if(seg.type==='serve')sport('whistle');
+    else if(seg.type==='live'&&seg.from!=='us')sport(seg.from==='block'?'block':seg.attack?'power':'serve');
+  }
   let ball=V.ball, flying=null, flyT=0;
   if(idx<V.parts.length){
     const p=V.parts[idx];if(idx>V.part){V.part=idx;startPart(p)}
@@ -3185,16 +3325,17 @@ function vbStep(now){
     x.x=46;x.jy=0;ball=[62,74+Math.sin(V.age*5)*4];flyT=t;
     if(!paused&&seg.server===me){if(V.press&&now-V.press<=PRESS_KEEP||t>8)serve(t)}
     else if(!paused&&room.solo&&t>1.1)botSend('V',t,[46,84],Math.random()<.6?2:1,Math.floor(Math.random()*3)-1);
-  }else if(!V.finished&&t>.9){V.finished=true;setTimeout(render,0)}
+  }else if(!V.finished&&t>.9){V.finished=true;sport('final');setTimeout(render,0)}
   if(V.blend){V.blend.t+=dt;const k=V.blend.t/.1;if(k>=1)V.blend=null;else ball=[V.blend.from[0]+(ball[0]-V.blend.from[0])*k,V.blend.from[1]+(ball[1]-V.blend.from[1])*k]}
   V.spin+=dt*(flying&&flying.trail?900:260);V.ball=ball;
   vbPaint(dt,now,flying,idx>=V.parts.length,flyT,paused);
 }
 
 // ----- Di chuyển -----
+const numb=()=>V.S.seg.shock?.72:1;
 function moveMe(dt){
   const p=V.me, serving=V.S.seg.type==='serve'&&V.S.seg.server===me&&V.clock>=V.introT;
-  if(!serving)p.x=clamp(p.x+p.dir*myRun()*dt,MINX,MAXX);
+  if(!serving)p.x=clamp(p.x+p.dir*myRun()*numb()*dt,MINX,MAXX);
   if(p.jy>0||p.vy>0){p.vy-=PGRAV*dt;p.jy+=p.vy*dt;if(p.jy<=0){p.jy=0;p.vy=0}}
 }
 // vị trí người kia: nhận khi đổi hướng hoặc nhảy, ở giữa thì tự đi tiếp theo hướng đó
@@ -3206,7 +3347,7 @@ function moveMate(dt,now){
   m.x+=(goal-m.x)*Math.min(1,dt*16);
   if(m.jy>0||m.vy>0){m.vy-=PGRAV*dt;m.jy+=m.vy*dt;if(m.jy<=0){m.jy=0;m.vy=0}}
 }
-function vbSendPos(){if(!room||!V||!together())return;room.pos={x:Math.round(V.me.x),d:V.me.dir,v:Math.round(myRun()),j:V.jumps||0,n:++V.pos};if(!room.solo)beat()}
+function vbSendPos(){if(!room||!V||!together())return;room.pos={x:Math.round(V.me.x),d:V.me.dir,v:Math.round(myRun()),j:V.jumps||0,a:V.armed?styleOf():0,n:++V.pos};if(!room.solo)beat()}
 function vbSteer(d){
   if(!V||V.me.dir===d)return;
   V.me.dir=d;vbSendPos();
@@ -3214,7 +3355,7 @@ function vbSteer(d){
 function vbJump(){
   if(!V||vbPaused()||V.me.jy>0)return;
   if(V.S.seg.type==='serve'&&V.S.seg.server===me&&V.clock>=V.introT)return;
-  V.me.vy=myJump();V.me.jy=.1;V.jumps=(V.jumps||0)+1;sfx('flip');vbSendPos();
+  V.me.vy=myJump();V.me.jy=.1;V.jumps=(V.jumps||0)+1;vbSendPos();
 }
 // ----- Đồng đội máy (chơi một mình): ưu tiên đỡ, chuyền cho bạn đập -----
 function botSend(kind,t,ball,good,aim){
@@ -3226,7 +3367,7 @@ function botSend(kind,t,ball,good,aim){
 function moveBot(dt){
   const m=V.mate, plan=V.plan, seg=V.S.seg;
   const live=plan&&plan.key===V.S.key&&seg.type==='live', goal=live&&plan.claim?plan.goal:drillOn()&&V.S.mateX?V.S.mateX:HOME_X[other()];
-  const d=goal-m.x, step=RUN*(live&&plan.claim?1:.6)*dt;
+  const d=goal-m.x, step=RUN*(live&&plan.claim?1:.6)*numb()*dt;
   m.x+=clamp(d,-step,step);m.dir=Math.abs(d)>3?Math.sign(d):0;
   if(m.jy>0||m.vy>0){m.vy-=PGRAV*dt;m.jy+=m.vy*dt;if(m.jy<=0){m.jy=0;m.vy=0}}
 }
@@ -3259,7 +3400,7 @@ const vbPost=move=>queueMicrotask(()=>sendMove(move));
 function commit(kind,t,ball,good){
   const S=V.S;
   if(V.sentSeg.has(S.s+kind))return;V.sentSeg.add(S.s+kind);
-  const style=styleOf(), u=V.armed&&S.energy[me]>=ENERGY&&skillFits(style,kind,S.seg.touches||0)?style:0;if(u)V.armed=false;
+  const style=styleOf(), u=V.armed&&S.energy[me]>=ENERGY&&skillFits(style,kind,S.seg.touches||0)?style:0;if(u){V.armed=false;vbSendPos()}
   V.press=0;vbPost(packMove(S.s,kind,t*1000,ball[0],ball[1],good,V.me.dir,u));
 }
 function tryHit(ball,t){
@@ -3307,13 +3448,14 @@ function vbPaint(dt,now,flying,live,flyT,paused){
     const lean=f.pose==='sad'?'rotate('+(i?9:-9)+')':f.pose==='spike'?'rotate(-18)':f.pose==='bump'?'scale(1.1 .88)':f.pose==='swing'?'rotate('+(i?24:-24)+')':'';
     set(vbq('vbF'+i),'transform','translate('+f.x.toFixed(1)+' '+(FLOOR-f.jy-Math.max(0,bob)).toFixed(1)+') '+lean);
     set(vbq('vbFs'+i),'cx',f.x.toFixed(1));
+    if(f.aura>0)f.aura-=dt;chargePips(i);
   });
   // bóng, bóng đổ và vệt sáng
   const pearl=!!(flying&&flying.pearl), art=pearl?'pearl':'ball', node=vbq('vbBall');
   if(node.dataset.art!==art){node.dataset.art=art;node.innerHTML='<g transform="scale(.74)">'+ballArt(pearl)+'</g>'}
   set(node,'transform','translate('+ball[0].toFixed(1)+' '+sy(Math.max(11,ball[1])).toFixed(1)+') rotate('+(V.spin%360).toFixed(0)+')');
   set(vbq('vbShadow'),'cx',ball[0].toFixed(1));set(vbq('vbShadow'),'rx',(12-Math.min(7,ball[1]/36)).toFixed(1));
-  if(flying&&flying.trail&&!calm.matches){V.trail.push(ball.slice());if(V.trail.length>7)V.trail.shift()}else V.trail.shift();
+  if(flying&&(flying.trail||flyingSkill(flying))&&!calm.matches){V.trail.push(ball.slice());if(V.trail.length>(flyingSkill(flying)?12:7))V.trail.shift()}else V.trail.shift();
   vbq('vbTrail').innerHTML=V.trail.map((p,i)=>'<circle cx="'+p[0].toFixed(0)+'" cy="'+sy(p[1]).toFixed(0)+'" r="'+(2+i*1.4).toFixed(1)+'" fill="'+(pearl?'#F3D9FF':'#fff')+'" opacity="'+(.12+i*.07).toFixed(2)+'"/>').join('');
   V.fx=V.fx.filter(p=>(p.life-=dt)>0);
   vbq('vbFx').innerHTML=V.fx.map(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;return '<circle cx="'+p.x.toFixed(0)+'" cy="'+sy(p.y).toFixed(0)+'" r="'+(2+p.life*5).toFixed(1)+'" fill="'+p.c+'" stroke="'+INK+'" stroke-width="1"/>'}).join('');
@@ -3330,6 +3472,7 @@ function vbPaint(dt,now,flying,live,flyT,paused){
   set(land,'opacity',showLand?1:0);set(hint,'opacity',showHint?1:0);
   const text=paused?'':now<V.bannerUntil?V.banner:'';
   const b=vbq('vbBanner');if(b.textContent!==text)b.textContent=text;
+  vfxPaint(flying);
   vbHud(paused,live);
 }
 function vbHud(paused,live){
@@ -3349,22 +3492,204 @@ function vbHud(paused,live){
   sk.disabled=!full;sk.classList.toggle('ready',full);sk.classList.toggle('on',V.armed);sk.setAttribute('aria-pressed',V.armed);
   sk.style.setProperty('--fill',Math.round(S.energy[me]/ENERGY*100)+'%');
   if(drilling){drillHud();return}
+  if(seg.type==='live'&&seg.skill&&eligibleMe(seg)&&!seg.touches){put('.vtip',SKILLS[seg.skill].tip);return}
   put('.vtip',V.armed?STYLES[styleOf()].skill+' đã sẵn: chạm bóng để tung chiêu':room.practice?['Đứng dưới bóng rồi bấm ĐỠ','Đứng dưới bóng rồi bấm CHUYỀN','Chạy tới vòng tròn, nhảy rồi bấm ĐẬP'][Math.min(2,seg.type==='live'?seg.touches:0)]:V.guide&&V.age<10?'Đỡ → chuyền → nhảy đập. Không chạm 2 lần liền.':'');
+}
+
+// ----- Hiệu ứng tuyệt kỹ: chỉ để nhìn, không đụng tới luật hay đường bóng -----
+// mỗi chiêu một màu, một hình và một kiểu đuôi bóng riêng; 1-4 là tuyệt kỹ của hai bé
+const FXK={
+  smash:{c:'#FF5A1F',l:'#FFD23F',g:'🔥'},heavy:{c:'#7C5A46',l:'#D9B38C',g:'🪨'},moon:{c:'#8B7CF6',l:'#FFF3A8',g:'🌙'},
+  drop:{c:'#D99A2B',l:'#FFE3A3',g:'🪶'},swerve:{c:'#0EA5A4',l:'#A7F3F0',g:'🌀'},quick:{c:'#2F80ED',l:'#E0F2FF',g:'💨'},shock:{c:'#EAB308',l:'#FEF9C3',g:'⚡'},
+  1:{c:'#0EA5E9',l:'#BAE6FD',g:'🌊'},2:{c:'#F59E0B',l:'#FEF08A',g:'⚡'},3:{c:'#C026D3',l:'#F5D0FE',g:'🐚'},4:{c:'#EC4899',l:'#FBCFE8',g:'✨'}
+};
+const vx1=v=>v.toFixed(1);
+const vxStar=(x,y,r,fill,o=1)=>'<path d="M'+vx1(x)+' '+vx1(y-r)+'Q'+vx1(x)+' '+vx1(y)+' '+vx1(x+r)+' '+vx1(y)+'Q'+vx1(x)+' '+vx1(y)+' '+vx1(x)+' '+vx1(y+r)+'Q'+vx1(x)+' '+vx1(y)+' '+vx1(x-r)+' '+vx1(y)+'Q'+vx1(x)+' '+vx1(y)+' '+vx1(x)+' '+vx1(y-r)+'Z" fill="'+fill+'" opacity="'+o.toFixed(2)+'"/>';
+const vxDot=(x,y,r,fill,o=1,more='')=>'<circle cx="'+vx1(x)+'" cy="'+vx1(y)+'" r="'+vx1(Math.max(.5,r))+'" fill="'+fill+'" opacity="'+Math.max(0,o).toFixed(2)+'"'+more+'/>';
+const vxRing=(x,y,rx,ry,c,w,o=1,more='')=>'<ellipse cx="'+vx1(x)+'" cy="'+vx1(y)+'" rx="'+vx1(Math.max(.5,rx))+'" ry="'+vx1(Math.max(.5,ry))+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" opacity="'+Math.max(0,o).toFixed(2)+'"'+more+'/>';
+const vxLine=(pts,c,w,o=1)=>'<path d="M'+pts.map(p=>vx1(p[0])+' '+vx1(p[1])).join('L')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+Math.max(0,o).toFixed(2)+'"/>';
+// tia sét ngoằn ngoèo giữa hai điểm, đổi hình vài lần mỗi giây
+const vxZig=(a,b,jit,seed)=>{const pts=[a];for(let i=1;i<4;i++){const k=i/4, w=Math.sin(seed*7.3+i*12.9)*jit;pts.push([a[0]+(b[0]-a[0])*k+w,a[1]+(b[1]-a[1])*k-w*.7])}pts.push(b);return pts};
+const vfxLayer=(id,html)=>{const n=vbq(id);if(n&&n.dataset.h!==html){n.dataset.h=html;n.innerHTML=html}};
+
+// ----- 1. Đang chuẩn bị: vòng tròn dưới chân, hào quang, tia bốc lên -----
+// ngọn lửa năng lượng bùng quanh người, đầu nhọn nhấp nhô
+function flame(x,base,w,h,t,fill,o){
+  const n=7;let d='M'+vx1(x-w)+' '+vx1(base);
+  for(let i=0;i<=n;i++){const k=i/n, a=Math.PI*(1-k), wave=calm.matches?0:Math.sin(t*14+i*2.4)*.13;
+    const tip=[x+Math.cos(a)*w*(1.12+wave),base-8-Math.sin(a)*h*(1+wave+(i%2?0:.1))];
+    const m=Math.PI*(1-(k-.5/n)), dip=[x+Math.cos(m)*w*.82,base-6-Math.sin(m)*h*.72];
+    if(i)d+='L'+vx1(dip[0])+' '+vx1(dip[1]);d+='L'+vx1(tip[0])+' '+vx1(tip[1])}
+  return '<path d="'+d+'L'+vx1(x+w)+' '+vx1(base)+'Q'+vx1(x)+' '+vx1(base+9)+' '+vx1(x-w)+' '+vx1(base)+'Z" fill="'+fill+'" opacity="'+o+'" stroke-linejoin="round"/>';
+}
+function chargeUnder(x,jy,k,t){
+  const f=FXK[k], base=FLOOR-jy-2, pulse=calm.matches?0:Math.sin(t*9);
+  return vxRing(x,FLOOR,47+pulse*4,11+pulse,f.c,5,1,' stroke-dasharray="14 8" stroke-dashoffset="'+vx1(-t*60)+'"')+vxRing(x,FLOOR,31,7,f.l,4,1)
+    +flame(x,base,45,86+pulse*5,t,f.c,.72)+flame(x,base,36,68+pulse*4,t+1.7,f.l,.9)+vxDot(x,base-24,26+pulse*3,'#fff',.55);
+}
+function chargeOver(x,jy,k,t){
+  const f=FXK[k];if(calm.matches)return '';
+  let s='';
+  for(let i=0;i<9;i++){const p=(t*1.5+i/9)%1, dx=((i*37)%92)-46, y=FLOOR-jy-4-p*96;
+    s+=vxLine([[x+dx,y+12*(1-p)+3],[x+dx,y]],i%2?f.c:f.l,3.5,(1-p)*.95);
+    if(i%3===0)s+=vxStar(x-dx*.8,y-6,8*(1-p)+2,'#fff',1-p)}
+  if(k==='shock'||k===2)for(let i=0;i<2;i++){const a=t*5+i*3.1;s+=vxLine(vxZig([x+Math.cos(a)*34,FLOOR-jy-26+Math.sin(a)*28],[x+Math.cos(a+1.4)*30,FLOOR-jy-26+Math.sin(a+1.4)*32],7,Math.floor(t*12)+i),f.c,2.5)}
+  return s;
+}
+// huy hiệu trên đầu: biểu tượng chiêu, kèm tên chiêu nếu là đối thủ
+const vxBadge=(x,y,k,t,name)=>{const f=FXK[k], z=calm.matches?1:1+Math.sin(t*11)*.1;
+  return '<g transform="translate('+vx1(x)+' '+vx1(y)+') scale('+z.toFixed(2)+')">'+vxDot(0,0,13,f.c,1,' stroke="#fff" stroke-width="2.500"')+'<text y="5.500" text-anchor="middle" font-size="15">'+f.g+'</text></g>'
+    +(name?'<text x="'+vx1(x)+'" y="'+vx1(y-19)+'" text-anchor="middle" font-size="11.500" font-weight="900" fill="#fff" stroke="'+f.c+'" stroke-width="4" paint-order="stroke">'+name+'</text>':'')};
+
+// ----- 2. Lúc tung chiêu: tối sân, dải màu tên chiêu, vạch tốc độ, vòng gom lực -----
+function cutIn(text,k,who,big){
+  if(!V)return;
+  V.cut={k,who,big,at:V.age,life:big?.62:.55};
+  banner(text,big?1000:850);
+}
+function cutArt(){
+  const c=V.cut;if(!c)return ['','',''];
+  const p=(V.age-c.at)/c.life;if(p>=1){V.cut=null;return ['','','']}
+  const f=FXK[c.k], fade=p<.75?1:(1-p)/.25, slide=calm.matches?1:Math.min(1,p*6);
+  const w=c.who, x=w.foe!==undefined?V.foes[w.foe].x:(w.id===me?V.me:V.mate).x, jy=w.foe!==undefined?V.foes[w.foe].jy:(w.id===me?V.me:V.mate).jy, y=FLOOR-jy-28;
+  const dim='<rect x="-600" y="-500" width="1840" height="1100" fill="#1B1030" opacity="'+((c.big?.42:.3)*fade).toFixed(2)+'"/>';
+  let over='';
+  if(!calm.matches){
+    for(let i=0;i<18;i++){const a=i*Math.PI/9+.2, r0=52+((i*29)%34)+p*26, r1=r0+46+((i*17)%50);
+      over+=vxLine([[x+Math.cos(a)*r0,y+Math.sin(a)*r0],[x+Math.cos(a)*r1,y+Math.sin(a)*r1]],i%2?f.l:'#fff',i%3?2:4,fade*.85)}
+    for(let i=0;i<2;i++){const q=(p*2.2+i*.5)%1;over+=vxRing(x,y,62*(1-q)+16,62*(1-q)+16,i?f.l:f.c,5,q*fade)}
+  }else over+=vxRing(x,y,40,40,f.c,5,fade);
+  const off=(1-slide)*(w.foe!==undefined?700:-700);
+  const band='<g transform="translate('+vx1(off)+' 0)" opacity="'+fade.toFixed(2)+'"><path d="M-600 66H1240L1228 98H-612Z" fill="'+f.c+'" opacity=".92"/><path d="M-600 60H1240L1238 64H-602ZM-612 100H1228L1226 105H-614Z" fill="'+f.l+'"/></g>';
+  return [dim,over,band];
+}
+
+// ----- 3. Đuôi bóng theo từng chiêu -----
+function ballFx(k,ball,trail,t){
+  const f=FXK[k], x=ball[0], y=sy(Math.max(11,ball[1])), pts=trail.map(p=>[p[0],sy(p[1])]).concat([[x,y]]), n=pts.length;
+  let s=vxDot(x,y,30,f.l,.5)+vxDot(x,y,21,f.c,.55)+vxRing(x,y,24,24,'#fff',2.500,.9);
+  if(calm.matches)return s+vxRing(x,y,17,17,f.c,3);
+  const flick=i=>Math.sin(t*38+i*2.7);
+  // đuôi sao chổi thon dần, làm nền để nhìn rõ trên trời và biển
+  for(let i=1;i<n;i++){const q=i/(n-1);s+=vxLine([pts[i-1],pts[i]],f.c,3+q*23,.18+q*.5)+vxLine([pts[i-1],pts[i]],f.l,1+q*9,.3+q*.6)}
+  if(k==='smash')pts.forEach((p,i)=>{s+=vxDot(p[0]+flick(i)*6,p[1]+flick(i+1)*6,5+i*1.9,i%2?f.c:'#FF9A1F',.3+i/n*.6)+vxDot(p[0],p[1],1+i,f.l,.4+i/n*.5)});
+  else if(k==='heavy')pts.forEach((p,i)=>{s+=vxDot(p[0],p[1],5+i*1.5,f.l,.12+i/n*.25);if(i%2===0)s+='<rect x="'+vx1(p[0]-5+flick(i)*9)+'" y="'+vx1(p[1]-5+flick(i+3)*9)+'" width="'+(5+i)+'" height="'+(4+i)+'" rx="2" fill="'+f.c+'" stroke="'+INK+'" stroke-width="1.500" transform="rotate('+((t*300+i*40)%360).toFixed(0)+' '+vx1(p[0])+' '+vx1(p[1])+')"/>'});
+  else if(k==='moon'){s=vxDot(x,y,34,f.l,.35)+s;pts.forEach((p,i)=>{s+=vxStar(p[0]+flick(i)*6,p[1]+flick(i+2)*6,3+i*.9,i%2?f.l:f.c,.35+i/n*.65)});s+='<path d="M'+vx1(x+14)+' '+vx1(y-20)+'a20 20 0 1 1 -30 28a24 24 0 0 0 30-28Z" fill="'+f.l+'" opacity=".9" transform="rotate('+((t*140)%360).toFixed(0)+' '+vx1(x)+' '+vx1(y)+')"/>'}
+  else if(k==='drop')pts.forEach((p,i)=>{s+=vxDot(p[0]+flick(i)*5,p[1]-flick(i+1)*5,2+i,f.l,.3+i/n*.4)+vxRing(p[0],p[1],3+i*1.4,3+i*1.4,f.c,1.5,i/n*.7)});
+  else if(k==='swerve'){if(n>1)s+=vxLine(pts,f.l,9,.55);for(let i=0;i<3;i++){const a=t*16+i*2.1;s+='<path d="M'+vx1(x+Math.cos(a)*21)+' '+vx1(y+Math.sin(a)*21)+'A21 21 0 0 1 '+vx1(x+Math.cos(a+1.5)*21)+' '+vx1(y+Math.sin(a+1.5)*21)+'" fill="none" stroke="'+f.c+'" stroke-width="4" stroke-linecap="round"/>'}}
+  else if(k==='quick'){if(n>1){s+=vxLine(pts,f.c,13,.4)+vxLine(pts,f.l,5,.95)}pts.forEach((p,i)=>{if(i%2)s+=vxStar(p[0]+flick(i)*10,p[1]+flick(i+4)*10,6,'#fff',i/n)})}
+  else if(k==='shock'||k===2){const seed=Math.floor(t*22);for(let i=1;i<n;i++)s+=vxLine(vxZig(pts[i-1],pts[i],10,seed+i),f.c,6,.3+i/n*.6)+vxLine(vxZig(pts[i-1],pts[i],10,seed+i),'#fff',2,i/n);
+    for(let i=0;i<3;i++){const a=i*2.1+seed;s+=vxLine(vxZig([x,y],[x+Math.cos(a)*29,y+Math.sin(a)*29],6,seed+i*5),f.c,3)}}
+  else if(k===1)pts.forEach((p,i)=>{s+=vxDot(p[0],p[1]+flick(i)*7,5+i*1.4,i%2?f.c:f.l,.35+i/n*.55,' stroke="#fff" stroke-width="1.500"')+vxDot(p[0]+flick(i+1)*19,p[1]+flick(i+5)*17,3.500,'#fff',.3+i/n*.7)});
+  else if(k===3){pts.forEach((p,i)=>{if(i%2===0)s+=vxRing(p[0]+flick(i)*5,p[1],3+i,3+i,f.c,2,i/n)});s+=vxRing(x,y,23+Math.sin(t*10)*2,23+Math.sin(t*10)*2,f.c,3.5)+vxRing(x,y,29,29,f.l,2,.8)}
+  else if(k===4){for(const d of [-1,1])s+='<g opacity=".5" transform="translate('+vx1(x+Math.sin(t*13)*16*d)+' '+vx1(y+d*15)+') scale(.74)">'+ballArt(false)+'</g>';pts.forEach((p,i)=>{s+=vxStar(p[0]+flick(i)*9,p[1]+flick(i+2)*9,3+i*.8,i%2?f.l:f.c,.3+i/n*.7)})}
+  return s;
+}
+
+// ----- 4. Cú chạm: sóng chấn động, mảnh văng, vết nứt trên cát -----
+function impact(k,x,y){
+  if(!V)return;
+  (V.hits=V.hits||[]).push({k,x,y,at:V.age,ground:y<20});
+  if(!calm.matches){V.shake=Math.max(V.shake,k==='heavy'||k==='smash'||k===2?.42:.2);
+    for(let i=0;i<12;i++){const a=i*Math.PI/6+.3, v=110+(i%3)*45;V.fx.push({x,y:Math.max(14,y),vx:Math.cos(a)*v,vy:Math.abs(Math.sin(a))*v*(i%4?1:-.3),life:.5,c:i%2?FXK[k].c:FXK[k].l})}}
+}
+function impactArt(){
+  V.hits=(V.hits||[]).filter(h=>V.age-h.at<.6);
+  return V.hits.map(h=>{const p=(V.age-h.at)/.6, f=FXK[h.k], X=h.x, Y=h.ground?FLOOR:sy(h.y), o=1-p;
+    let s=vxDot(X,Y,26+p*30,f.l,o*.45)+vxRing(X,Y,22+p*108,h.ground?7+p*26:22+p*84,f.c,11*o+2,o)+vxRing(X,Y,13+p*70,h.ground?4+p*15:13+p*55,'#fff',6*o+1,o);
+    if(p<.4){const q=1-p*1.6;s+=vxStar(X,Y-(h.ground?10:0),82*q,f.c,.95)+vxStar(X,Y-(h.ground?10:0),52*q,'#fff')}
+    if(!calm.matches)for(let i=0;i<8;i++){const a=i*Math.PI/4+.4, r0=28+p*80, dy=h.ground?-Math.abs(Math.sin(a)):Math.sin(a);s+=vxLine([[X+Math.cos(a)*r0,Y+dy*r0*.75],[X+Math.cos(a)*(r0+30*o),Y+dy*(r0+30*o)*.75]],f.c,5*o+1,o)}
+    if(h.ground&&(h.k==='heavy'||h.k==='smash'||h.k===2))for(const [dx,dy] of [[-48,6],[-28,17],[8,20],[36,12],[52,3]])s+=vxLine([[X,FLOOR+3],[X+dx*.5+4,FLOOR+3+dy*.4],[X+dx,FLOOR+3+dy]],'#8A6236',3,Math.min(1,o*1.8));
+    return s}).join('');
+}
+
+// chiêu của đoạn bóng đang bay: bóng của đối thủ (kể cả đoạn đánh lừa) hoặc của hai bé
+function flyingSkill(flying){
+  if(!flying)return 0;
+  const seg=V.S.seg, cast=V.parts.findIndex(p=>p.cast!==undefined);
+  // sau nhịp gom lực: hoặc đang ở đoạn đánh lừa, hoặc bóng chiêu đã thật sự bay (lúc này không còn đoạn dựng sẵn nào)
+  if(seg.skill&&cast>=0&&(V.part>cast||V.clock>=V.introT))return seg.skill;
+  return flying.skill||0;
+}
+function vfxPaint(flying){
+  const S=V.S, seg=S.seg, t=V.age;
+  let under='', over='';
+  // đối thủ đã dồn đủ chiêu
+  V.foes.forEach((f,i)=>{
+    const ready=!room.practice&&S.foeCharge&&S.foeCharge[i]>=1&&S.foeNext;
+    if(ready){const k=S.foeNext[i];under+=chargeUnder(f.x,f.jy,k,t+i);over+=chargeOver(f.x,f.jy,k,t+i)}
+    if(ready&&!f.wasReady&&t>.5)sport('charge');
+    f.wasReady=!!ready;
+  });
+  // hai bé: bật chiêu thì bùng hào quang, đầy mà chưa bật thì chỉ lấp lánh nhẹ
+  const pr=mateRoom(), pos=pr&&pr.pos;
+  for(const who of ['quang','tom']){
+    const a=who===me?V.me:V.mate, on=who===me?(V.armed?styleOf():0):(pos&&STYLES[pos.a]&&S.energy[who]>=ENERGY?pos.a:0);
+    if(on){under+=chargeUnder(a.x,a.jy,on,t);over+=chargeOver(a.x,a.jy,on,t)+vxBadge(a.x,FLOOR-a.jy-104,on,t,STYLES[on].skill)}
+    else if(S.energy[who]>=ENERGY&&!calm.matches)for(let i=0;i<3;i++){const q=(t*.9+i/3)%1;over+=vxStar(a.x+[-33,31,-8][i],FLOOR-a.jy-[22,44,70][i],6*Math.sin(q*Math.PI),'#FFE45E')}
+    if(on&&a.onSkill!==on&&who!==me)sport('charge');
+    a.onSkill=on;
+  }
+  // bị giật tê: điện bám quanh chân hai bé suốt pha đó
+  if(seg.shock&&!calm.matches)for(const a of [V.me,V.mate]){const q=Math.floor(t*9);for(let i=0;i<3;i++)over+=vxLine(vxZig([a.x-26+i*19,FLOOR-a.jy-4],[a.x-14+i*19,FLOOR-a.jy-26-((q+i)%3)*7],6,q+i*4),FXK.shock.c,2.5,.9)}
+  const k=flyingSkill(flying);
+  if(k&&FXK[k])over+=ballFx(k,V.ball,V.trail,t);
+  const [dim,rays,band]=cutArt();
+  vfxLayer('vbDim',dim);vfxLayer('vbUnder',under);vfxLayer('vbOver',rays+over+impactArt());vfxLayer('vbBand',band);
 }
 
 // ----- Chạm -----
 function vbArm(){
   if(!V||!V.S||V.S.energy[me]<ENERGY)return;
-  V.armed=!V.armed;sfx(V.armed?'pair':'tap');vbSendPos();
+  V.armed=!V.armed;sport(V.armed?'charge':'step');vbSendPos();
 }
 const instant=(b,fn)=>{b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();fn()});b.addEventListener('click',e=>{if(!e.detail)fn()})};
 // Safari trên iPhone vẫn phóng to khi chạm hai lần liền hoặc đặt hai ngón cùng lúc (một ngón chạy, một ngón đập),
 // nên trong lúc đang đấu thì chặn hẳn thao tác mặc định của trình duyệt. Các nút nhận chạm qua pointerdown nên vẫn bấm được.
 const vbBusy=()=>!$('vbStage').hidden;
-const noZoom=e=>{if(vbBusy()&&e.cancelable)e.preventDefault()};
+// Chỉ được chặn khi màn hình đang ở cỡ thường. Đã lỡ phóng to thì phải để yên cho chụm hai ngón thu nhỏ lại
+const zoomed=()=>!!window.visualViewport&&visualViewport.scale>1.02;
+const noZoom=e=>{if(vbBusy()&&!zoomed()&&e.cancelable)e.preventDefault()};
 // nút ✕ dùng sự kiện click nên được chừa ra
 for(const type of ['touchstart','touchmove','touchend'])$('vbStage').addEventListener(type,e=>{if(!e.target.closest('.vquit'))noZoom(e)},{passive:false});
 for(const type of ['gesturestart','gesturechange','dblclick'])document.addEventListener(type,noZoom,{passive:false});
+
+// ----- Thu nhỏ lại khi lỡ bị phóng to -----
+const VIEW_LOCK=',maximum-scale=1,minimum-scale=1,user-scalable=no';
+function unzoom(){
+  let m=document.querySelector('meta[name=viewport]');
+  if(!m){m=document.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1,viewport-fit=cover';document.head.appendChild(m)}
+  const base=m.content.replace(/,\s*(maximum-scale|minimum-scale|user-scalable)=[^,]*/g,'');
+  // Safari chỉ kéo tỉ lệ về 1 khi thấy thẻ viewport thay đổi
+  m.content=base+',maximum-scale=1.0001';
+  setTimeout(()=>{m.content=base+VIEW_LOCK},60);
+}
+const zoomBtn=document.createElement('button');
+zoomBtn.id='unzoomBtn';zoomBtn.type='button';zoomBtn.hidden=true;zoomBtn.textContent='⤡ Thu nhỏ';
+document.body.appendChild(zoomBtn);
+let zoomTries=0,zoomTimer=0;
+function zoomCheck(){
+  const z=zoomed();
+  document.documentElement.classList.toggle('zoomed',z);zoomBtn.hidden=!z;
+  if(!z){zoomTries=0;return}
+  // nút luôn nằm trong phần màn hình đang nhìn thấy, giữ nguyên cỡ dù đang phóng to
+  const v=visualViewport,k=1/v.scale;
+  zoomBtn.style.transform='translate('+(v.offsetLeft+v.width/2)+'px,'+(v.offsetTop+v.height*.16)+'px) scale('+k+') translateX(-50%)';
+}
+zoomBtn.addEventListener('click',()=>{
+  unzoom();zoomTries++;
+  // bấm lần thứ hai mà vẫn chưa được thì tải lại trang
+  setTimeout(()=>{zoomCheck();if(zoomed()&&zoomTries>1)location.reload()},500);
+});
+if(window.visualViewport){
+  for(const type of ['resize','scroll'])visualViewport.addEventListener(type,()=>{
+    zoomCheck();clearTimeout(zoomTimer);
+    // đang trong trận thì tự kéo về, khỏi phải bấm
+    if(zoomed()&&vbBusy())zoomTimer=setTimeout(()=>{if(zoomed()&&vbBusy())unzoom()},500);
+  });
+  addEventListener('orientationchange',()=>setTimeout(()=>{if(zoomed())unzoom();zoomCheck()},350));
+}
+unzoom();zoomCheck();
 
 // ----- Nói nhanh và chọn đối thủ -----
 const TALKS=['🙋','👏','💪','💗'];
@@ -3396,7 +3721,7 @@ function drawFoePick(show){
     const lv=Number(n), locked=lv>open, b=el('button',room.lv===lv?'picked':'');b.type='button';b.dataset.foe=lv;b.disabled=locked;b.setAttribute('aria-pressed',room.lv===lv);
     b.innerHTML='<svg viewBox="-56 -48 112 78" aria-hidden="true">'+foeArt(lv)+'</svg>';
     const t=el('span');t.append(el('b','',(locked?'🔒 ':'')+f.name+(bestOf('quang')>=lv||bestOf('tom')>=lv?' ✓':'')),el('small','',locked?'Thắng màn trước để mở':f.note));b.append(t);
-    b.onclick=()=>pickFoe(lv);return b}),pointPick()]),stylePick());
+    b.onclick=()=>pickFoe(lv);return b}),scoutCard(room.lv),pointPick()]),stylePick());
 }
 function modeTabs(){
   const row=el('div','vmodes');row.setAttribute('role','group');row.setAttribute('aria-label','Chọn kiểu chơi');
@@ -3449,7 +3774,7 @@ function buildStage(lv,isle=0){
 }
 function vbShow(on){
   const stage=$('vbStage');if(stage.hidden===!on)return;
-  stage.hidden=!on;document.body.classList.toggle('vbon',on);
+  stage.hidden=!on;document.body.classList.toggle('vbon',on);crowdAmbience(on);
   if(!on){vbKeys.clear();if(V){V.me.dir=0;V.press=0}}
 }
 function drawVolley(box,ok){
@@ -3464,7 +3789,7 @@ function drawVolley(box,ok){
   const S=V.S=volleyState(), p=mateRoom();
   if(S.key!==V.segKey)loadSeg(S);
   if(!V.finished)vbShow(true);
-  if(p&&p.talk&&p.talk.c>talkSeen.c){talkSeen.c=p.talk.c;if(TALKS[p.talk.i]){vbSay(other(),TALKS[p.talk.i]);sfx('ping')}}
+  if(p&&p.talk&&p.talk.c>talkSeen.c){talkSeen.c=p.talk.c;if(TALKS[p.talk.i]){vbSay(other(),TALKS[p.talk.i]);sport('clap')}}
   const away=$('vbStage').querySelector('.vaway');away.hidden=ok;
   away.textContent=p?'Mất kết nối với '+callName(other())+'. Đang tạm dừng...':callName(other())+' đã rời phòng.';
   const isle=V.isle;
@@ -3555,8 +3880,8 @@ function drawPlay(){
   $('rematch').disabled=iAgain;$('rematch').textContent=iAgain?'Đợi '+callName(other())+'...':theyAgain?callName(other())+' muốn chơi tiếp. Chơi luôn!':'Chơi ván nữa';
   $('backWait').hidden=here||!!p&&!out.done;
   if(room.solo&&out.done){$('rematch').disabled=false;$('rematch').textContent='Chơi ván nữa';
-    const key=room.sid+room.k;if(key!==doneKey){doneKey=key;sfx('win');rewardSoloVolley()}}
-  else if(out.done){const key=room.sid+room.k;if(key!==doneKey){doneKey=key;sfx('win');hearts($('duoResult'))}rewardDuo();addLove('duo_'+room.game);rewardStars()}
+    const key=room.sid+room.k;if(key!==doneKey){doneKey=key;rewardSoloVolley()}}
+  else if(out.done){const key=room.sid+room.k;if(key!==doneKey){doneKey=key;if(room.game!=='volley')sfx('win');hearts($('duoResult'))}rewardDuo();addLove('duo_'+room.game);rewardStars()}
   if(out.done&&!room.solo&&room.game==='volley'&&V&&V.isle){const S=volleyState();if(S.us>S.them){
     winIsle(V.isle);
     // thắng đảo đang chọn thì bản đồ tự chỉ sang đảo kế tiếp (không tính là một lần bấm chọn)
@@ -4055,6 +4380,109 @@ const SOUNDS={
   err:()=>{voice(NOTE.E4,0,.18,{gain:.1});voice(NOTE.C4,.12,.25,{gain:.1})}
 };
 function sfx(name,arg){if(!ac||SND.mute||!SND.fx||!SOUNDS[name]||document.hidden)return;SOUNDS[name](arg)}
+// ----- Âm thanh thi đấu: gọn, đanh, không dùng tiếng bong bóng hay chuông của phần còn lại -----
+let spBus=null, spNoise=null, spOwner=null, crowdBed=null;
+function spSetup(){
+  if(spOwner===ac)return;
+  spOwner=ac;
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.002;comp.release.value=.12;comp.connect(outGain);
+  spBus=ac.createGain();spBus.gain.value=1.5;spBus.connect(comp);
+  const n=Math.floor(ac.sampleRate*2);spNoise=ac.createBuffer(1,n,ac.sampleRate);const d=spNoise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+}
+function spEnv(g,t,len,gain,attack){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+len)}
+// một mảng tiếng ồn đã lọc: nền của tiếng da, cát, lưới, khán giả
+function hiss(at,len,{type='bandpass',freq=1000,q=1,gain=.3,attack=.002,to=0}={}){
+  const src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(), t=ac.currentTime+at;
+  src.buffer=spNoise;src.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(freq,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+len);
+  spEnv(g,t,len,gain,attack);src.connect(f);f.connect(g);g.connect(spBus);src.start(t,Math.random()*1.5);src.stop(t+len+.03);
+}
+// tiếng "bụp" trầm: âm tụt nhanh
+function thud(at,from,to,len,gain,type='sine'){
+  const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+at;
+  o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len*.8);
+  spEnv(g,t,len,gain,.003);o.connect(g);g.connect(spBus);o.start(t);o.stop(t+len+.03);
+}
+// đế giày cao su rít trên sân: âm răng cưa rung rất nhanh qua bộ lọc hẹp
+function squeakChirp(at,len,base,gain){
+  const o=ac.createOscillator(), wob=ac.createOscillator(), depth=ac.createGain(), f=ac.createBiquadFilter(), g=ac.createGain(), t=ac.currentTime+at;
+  o.type='sawtooth';o.frequency.setValueAtTime(base,t);o.frequency.linearRampToValueAtTime(base*1.22,t+len*.45);o.frequency.linearRampToValueAtTime(base*.9,t+len);
+  wob.type='square';wob.frequency.value=70+Math.random()*50;depth.gain.value=base*.07;wob.connect(depth);depth.connect(o.frequency);
+  f.type='bandpass';f.frequency.value=base*1.3;f.Q.value=1.4;
+  spEnv(g,t,len,gain,.008);o.connect(f);f.connect(g);g.connect(spBus);o.start(t);wob.start(t);o.stop(t+len+.02);wob.stop(t+len+.02);
+}
+function whistleBlast(at,len,gain=.13){
+  for(const hz of [2280,2390]){
+    const o=ac.createOscillator(), trill=ac.createOscillator(), depth=ac.createGain(), amp=ac.createGain(), g=ac.createGain(), t=ac.currentTime+at;
+    o.frequency.value=hz;trill.frequency.value=34;depth.gain.value=.4;amp.gain.value=.6;trill.connect(depth);depth.connect(amp.gain);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.012);g.gain.setValueAtTime(gain,t+len-.04);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    o.connect(amp);amp.connect(g);g.connect(spBus);o.start(t);trill.start(t);o.stop(t+len+.02);trill.stop(t+len+.02);
+  }
+  hiss(at,len,{freq:2350,q:7,gain:gain*.9,attack:.012});
+}
+function claps(at,count,span,gain){for(let i=0;i<count;i++)hiss(at+Math.random()*span,.035,{freq:1100+Math.random()*1600,q:1.4,gain:gain*(.5+Math.random()*.5)})}
+function roar(at,len,gain){for(const hz of [520,820,1250])hiss(at+Math.random()*.05,len*(.85+Math.random()*.3),{freq:hz,to:hz*1.18,q:1.6,gain:gain*(hz>1000?.6:1),attack:len*.18})}
+const SPORT={
+  // đập: tiếng "chát" của lòng bàn tay vào da bóng, kèm lực dội trầm
+  smash:(a=0)=>{hiss(a,.022,{type:'highpass',freq:2200,gain:.9,attack:.001});hiss(a,.085,{freq:1050,q:.9,gain:.85});thud(a,210,52,.17,.95);thud(a,420,150,.05,.35,'triangle')},
+  power:(a=0)=>{SPORT.smash(a);thud(a+.004,128,34,.34,.9);hiss(a+.008,.3,{type:'lowpass',freq:520,to:120,gain:.6});hiss(a+.02,.2,{freq:3400,to:900,q:1.2,gain:.2})},
+  serve:(a=0)=>{hiss(a,.018,{type:'highpass',freq:1900,gain:.6,attack:.001});hiss(a,.07,{freq:900,q:1,gain:.6});thud(a,180,62,.13,.7)},
+  dig:(a=0)=>{hiss(a,.06,{freq:560,q:.9,gain:.7,attack:.001});thud(a,168,78,.12,.75);hiss(a,.018,{freq:2100,q:1,gain:.2})},
+  set:(a=0)=>{hiss(a,.04,{freq:1500,q:.9,gain:.75,attack:.001});thud(a,250,158,.07,.5)},
+  block:(a=0)=>{hiss(a,.05,{freq:1300,q:.8,gain:.9,attack:.001});thud(a,150,55,.15,.9);hiss(a+.028,.05,{freq:850,q:1,gain:.55})},
+  floor:(a=0)=>{thud(a,95,42,.16,.8);hiss(a,.16,{type:'lowpass',freq:380,gain:.75});hiss(a+.01,.11,{type:'highpass',freq:3200,gain:.09})},
+  net:(a=0)=>{hiss(a,.2,{freq:760,to:340,q:1.3,gain:.5});thud(a,110,75,.1,.3);hiss(a+.06,.12,{freq:2400,q:2,gain:.1})},
+  squeak:(a=0,k=1)=>{const base=1300+Math.random()*650;squeakChirp(a,.08+Math.random()*.03,base,.55*k);if(Math.random()<.55)squeakChirp(a+.1,.055,base*1.12,.4*k)},
+  step:(a=0,k=1)=>{hiss(a,.05,{type:'lowpass',freq:650,gain:.85*k,attack:.001});hiss(a,.018,{freq:2300,q:.8,gain:.24*k})},
+  jump:(a=0,k=1)=>{SPORT.squeak(a,.8*k);SPORT.step(a,k);hiss(a+.03,.2,{freq:320,to:1100,q:1.3,gain:.16*k,attack:.05})},
+  land:(a=0,k=1)=>{thud(a,118,48,.12,.55*k);SPORT.step(a+.004,1.2*k);SPORT.squeak(a+.03,.7*k)},
+  whistle:(a=0)=>whistleBlast(a,.34),
+  final:(a=0)=>{whistleBlast(a,.17);whistleBlast(a+.26,.17);whistleBlast(a+.52,.62)},
+  cheer:(a=0)=>{roar(a,1.15,.2);claps(a+.05,34,.95,.2)},
+  groan:(a=0)=>{for(const hz of [430,610])hiss(a,.75,{freq:hz,to:hz*.62,q:2.4,gain:.19,attack:.13})},
+  // bật tuyệt kỹ và cảnh báo đối thủ ra chiêu: tiếng dồn lực, không phải nhạc
+  charge:(a=0)=>{hiss(a,.34,{freq:260,to:2600,q:2.2,gain:.34,attack:.24});thud(a,70,180,.34,.35)},
+  warn:(a=0)=>{thud(a,74,41,.4,.75);hiss(a,.38,{freq:1900,to:260,q:1.8,gain:.3,attack:.03});thud(a+.13,98,52,.22,.55)},
+  clap:(a=0)=>{claps(a,5,.03,.5);claps(a+.17,5,.03,.5)}
+};
+function sport(name,...args){if(!ac||SND.mute||!SND.fx||!SPORT[name]||document.hidden)return;spSetup();SPORT[name](0,...args)}
+// tiếng khán đài rì rầm thay cho sóng và bong bóng trong lúc thi đấu
+function crowdAmbience(on){
+  if(!ac)return;
+  if(waveBus&&waveNodes){waveBus.gain.cancelScheduledValues(ac.currentTime);waveBus.gain.setValueAtTime(on?0:1,ac.currentTime)}
+  if(crowdBed){crowdBed.forEach(n=>n.stop());crowdBed=null}
+  if(!on||SND.mute||!SND.fx)return;
+  spSetup();
+  const src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(), lfo=ac.createOscillator(), depth=ac.createGain();
+  src.buffer=spNoise;src.loop=true;f.type='bandpass';f.frequency.value=480;f.Q.value=.8;g.gain.value=.028;lfo.frequency.value=.23;depth.gain.value=.012;
+  lfo.connect(depth);depth.connect(g.gain);src.connect(f);f.connect(g);g.connect(spBus);src.start();lfo.start();crowdBed=[src,lfo];
+}
+// mỗi đoạn bóng trên sân kêu đúng loại va chạm
+function sportFor(p){
+  if(p.mark){sport('whistle');sport(p.mark==='us'?'cheer':'groan');return}
+  if(p.cast!==undefined){sport('warn');return}
+  if(p.by&&p.pose){
+    if(p.pose==='spike')sport(p.pearl||p.skill||p.shake?'power':'smash');
+    else if(p.pose==='block')sport('block');
+    else sport(p.pose==='serve'?'serve':p.pose==='set'&&!p.first?'set':'dig');
+    if(p.text&&(p.pearl||/Phối hợp|Cứu bóng/.test(p.text)))sport('cheer');
+    return;
+  }
+  if(p.text==='Vướng lưới')sport('net');
+  else if(p.blk)sport('block');
+  else if(p.atk!==undefined)sport('smash');
+  else if(p.snd==='tap')sport('serve');
+  else if(p.snd==='place')sport('set');
+}
+// giày: rít khi bật chạy, đổi hướng, phanh gấp; bước chân khi đang chạy
+function footwork(a,dt,mine){
+  const k=mine?1:.55, air=a.jy>2;
+  if(a.wasAir&&!air)sport('land',k);
+  if(!a.wasAir&&air)sport('jump',k);
+  const dir=air?0:Math.sign(a.dir||0), now=performance.now();
+  if(!air&&dir!==(a.wasDir||0)&&now-(a.squeakAt||0)>170){a.squeakAt=now;sport('squeak',dir&&a.wasDir?k:.7*k)}
+  if(dir){a.stride=(a.stride||0)+dt;if(a.stride>.17){a.stride=0;sport('step',.65*k)}}else a.stride=.1;
+  a.wasAir=air;a.wasDir=dir;
+}
 // Sóng vỗ: nhiễu trầm dâng và rút theo nhịp chậm, thêm lớp bọt trắng
 function noiseBuffer(sec,brown){
   const n=Math.floor(ac.sampleRate*sec), fade=Math.floor(ac.sampleRate*.5), raw=new Float32Array(n+fade);let last=0;
@@ -4076,7 +4504,7 @@ function startWaves(){
 // thỉnh thoảng có bong bóng hoặc tiếng chuông xa
 function drip(){
   clearTimeout(dripTimer);
-  dripTimer=setTimeout(()=>{if(!waveNodes)return;if(!document.hidden){
+  dripTimer=setTimeout(()=>{if(!waveNodes)return;if(!document.hidden&&$('vbStage').hidden){
     if(Math.random()<.6)[0,1,2].slice(0,1+Math.floor(Math.random()*3)).forEach(i=>blub(500+Math.random()*500,i*.13,.025));
     else run(Math.random()<.5?['E5','A5']:['G5','D6'],.5,.025,2)}
     drip()},9000+Math.random()*11000);
