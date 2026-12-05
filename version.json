@@ -1,6 +1,9 @@
 {
-  "version": "2026-12-04-b787fdb6",
+  "version": "2026-12-05-59b8cd51",
   "notes": [
+    "V62: Icon app đổi sang chủ đề Giáng sinh: hai bé đội mũ ông già Noel, dây đèn và tuyết. Muốn thấy icon mới trên màn hình chính thì xóa icon cũ rồi thêm lại.",
+    "V61: Chọn vai Tay đập hoặc Tay đỡ trong phòng chờ: làm đúng vai thì năng lượng chiêu đầy nhanh hơn. Luật trận có đổi nên cả hai máy phải cập nhật.",
+    "V60: Giáng sinh: đối thủ đội mũ ông già Noel, thêm Đội Ông Già Noel và Tuần Lộc (chỉ có trong mùa, thắng được thẻ Giáng sinh và 30 sao biển), tuyết trên sân đọng dày dần theo số điểm trong trận. Cả hai máy nên cập nhật để cùng thấy đội Noel.",
     "V59: Người tuyết đứng giữa hai bé ngọc trai ở Nhà mình, thêm khăn, mũ, mũi cà rốt thì hiện ngay trên người tuyết.",
     "V58: Mùa Giáng sinh: hai bé đội mũ ông già Noel, đổi sang tông đỏ xanh, có chuông leng keng khi chơi và khi thắng, và người tuyết ở Nhà mình để hai đứa cùng mua khăn, mũ, mũi cà rốt bằng sao biển.",
     "V57: Giáng sinh (1/12 đến 6/1): sân bóng có cây thông, đèn nháy và tuyết rơi; cả app có dây đèn và tuyết rơi nhẹ. Hết ngày 6/1 tự trở lại như cũ.",
